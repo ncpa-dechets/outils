@@ -34,8 +34,25 @@ aside{overflow-y:auto;padding:14px 10px 30px 14px;scrollbar-width:thin;scrollbar
 aside::-webkit-scrollbar{width:8px}
 aside::-webkit-scrollbar-thumb{background:#cfd2c6;border-radius:8px}
 .carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:12px 14px 13px;margin-bottom:10px;box-shadow:var(--ombre)}
-aside h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rouge)}
-aside h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--rouge)}
+.carte>summary{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rouge);cursor:pointer;list-style:none;user-select:none}
+.carte>summary::-webkit-details-marker{display:none}
+.carte>summary::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--rouge)}
+.carte>summary[data-n]::before{content:attr(data-n);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;letter-spacing:0;color:#fff}
+.carte>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #9aa08c;border-bottom:2px solid #9aa08c;transform:rotate(45deg);transition:transform .15s;margin-right:3px}
+.carte[open]>summary::after{transform:rotate(-135deg)}
+.carte[open]>summary{margin-bottom:10px}
+.carte>summary:hover{color:var(--rouge-f)}
+.sep{height:1px;background:var(--bord);margin:12px 0 9px}
+.sousTitre{font-size:12px;font-weight:700;color:var(--noir);margin-bottom:6px}
+.exportBar{position:sticky;bottom:0;margin:6px -4px -30px -4px;padding:10px 4px 14px;background:linear-gradient(180deg,rgba(242,243,238,0),var(--fond) 22%)}
+.exportBar .btn{margin-top:0}
+.exportBar .btn.prim{flex:1;justify-content:center}
+.exportBar{display:flex;flex-wrap:wrap;gap:6px}
+.exportBar .note{flex-basis:100%;margin:2px 2px 0}
+.btn.danger{color:#9b1c22}
+.btn[hidden]{display:none}
+.faces button .pt.warn{background:#e0a31c;box-shadow:0 0 0 2px #fbf0d6}
+.faces button .pt.ko{background:#c8333c;box-shadow:0 0 0 2px #fbe3e4}
 
 /* Contrôles */
 .seg{display:flex;gap:3px;padding:3px;background:#eff0ea;border-radius:10px}
@@ -73,8 +90,6 @@ input[type=color]{width:32px;height:28px;border:1px solid var(--bord);border-rad
 .reso.ok{background:#eaf4ec;color:#1f5a2c;border-left-color:#3c8d4f}
 .reso.top{background:#e7f1f7;color:#164a66;border-left-color:#2f7ea8}
 .note{font-size:12px;color:var(--gris);line-height:1.4;margin-top:7px}
-details{margin-top:2px;font-size:12.5px}
-details summary{cursor:pointer;color:var(--noir);font-weight:700}
 table.dims{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
 table.dims td{border-bottom:1px solid #eef0ea;padding:4px 2px;vertical-align:top}
 table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -83,20 +98,23 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
 .tag.fictif{background:#fff4e5;color:#8a4b00}
 
 /* Vues 3D et 2D */
-.views{display:grid;grid-template-rows:1.25fr 1fr;gap:12px;padding:14px 14px 14px 4px;min-height:0}
+.views{display:grid;grid-template-rows:1.6fr 1fr;gap:12px;padding:14px 14px 14px 4px;min-height:0}
 .v3d,.v2d{position:relative;min-height:0;border:1px solid var(--bord);border-radius:16px;overflow:hidden;box-shadow:var(--ombre)}
 .v3d{background:radial-gradient(120% 90% at 50% 0%,#eef2f4 0%,#e1e8eb 45%,#eceee6 70%,#e4e6dd 100%)}
 .v3d canvas{display:block;width:100%;height:100%;touch-action:none}
 .toolbar{position:absolute;left:12px;top:12px;display:flex;gap:2px;flex-wrap:wrap;z-index:2;padding:4px;border-radius:12px;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 10px -4px rgba(0,0,0,.18)}
 .toolbar button{border:0;background:transparent;border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:#3c4044;transition:background .15s,color .15s}
 .toolbar button:hover{background:#fff;color:var(--rouge)}
+.toolbar button.on{background:#fff;color:var(--rouge);font-weight:700}
+.layout.zoom3d .views{grid-template-rows:1fr 0}
+.layout.zoom3d .v2d{display:none}
 .legend3d,.info2d,.leg2d{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:9px;box-shadow:0 1px 6px -2px rgba(0,0,0,.15)}
 .legend3d{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#555;padding:4px 10px}
 .v2d{background:#eef0ea}
 .v2d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .v2d canvas.drag{cursor:grabbing}
-.info2d{position:absolute;left:12px;top:10px;font-size:12.5px;padding:4px 10px;max-width:calc(100% - 24px)}
-.leg2d{position:absolute;right:12px;bottom:10px;font-size:11.5px;padding:4px 10px;display:flex;gap:10px;flex-wrap:wrap}
+.info2d{position:absolute;left:12px;bottom:10px;font-size:12px;padding:4px 10px;max-width:46%}
+.leg2d{position:absolute;right:12px;bottom:10px;max-width:50%;font-size:11.5px;padding:4px 10px;display:flex;gap:10px;flex-wrap:wrap}
 .leg2d i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
 .drop{position:absolute;inset:6px;border:3px dashed var(--rouge);border-radius:12px;background:rgba(185,30,39,.06);display:none;align-items:center;justify-content:center;color:var(--rouge);font-size:18px;font-weight:700;pointer-events:none}
 .v2d.over .drop{display:flex}
@@ -129,6 +147,7 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
   .layout{grid-template-columns:1fr;height:auto}
   .views{grid-template-rows:none;padding:12px 12px 0}
   .v3d{height:58vh}
+  .exportBar{position:static;margin:0;padding:0}
   .v2d{height:44vh}
   aside{order:2;padding:12px}
   header{padding:0 12px}
@@ -144,13 +163,14 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
     <h1>Simulateur d'habillage 3D <b>· colonnes aériennes</b></h1>
     <div class="sous">NCPA · Direction de la Maîtrise des Déchets · aperçu de covering sur colonnes Astech</div>
   </div>
-  <span class="badge" title="Cotes du cadre de réponse technique Astech ; quelques détails de construction déduits des plans">V2 · cotes Astech Eco-City</span>
+  <button class="btn" id="btnReset" style="margin:0 0 0 auto" title="Effacer la sauvegarde et repartir de zéro">Nouveau projet</button>
+  <span class="badge" style="margin-left:0" title="Cotes du cadre de réponse technique Astech ; quelques détails de construction déduits des plans">V2 · cotes Astech Eco-City</span>
 </header>
 
 <div class="layout">
 <aside>
-  <div class="carte">
-  <h2>Colonne</h2>
+  <details class="carte" open>
+  <summary data-n="1">Colonne</summary>
   <div class="seg" id="segFlux">
     <button data-v="verre" class="on">Verre</button>
     <button data-v="emballages">Emballages</button>
@@ -158,10 +178,10 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
   </div>
   <div class="note" id="noteModele"></div>
   <div class="row"><label>Paroi d'orifice</label><input type="color" id="couleurParoi" value="#3e8e3a"><span class="note" style="margin:0">couleur du bandeau haut</span></div>
-  </div>
+  </details>
 
-  <div class="carte">
-  <h2>Photo</h2>
+  <details class="carte" open>
+  <summary data-n="2">Photo</summary>
   <div class="seg" id="segMode">
     <button data-v="face" class="on">Une photo par face</button>
     <button data-v="pano">Une photo sur le tour</button>
@@ -171,23 +191,24 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
   </div>
   <div style="margin-top:6px">
     <button class="btn prim" id="btnCharger">Choisir une photo…</button>
-    <button class="btn" id="btnRetirer">Retirer</button>
+    <button class="btn danger" id="btnRetirer">Retirer</button>
     <input type="file" id="fichier" accept="image/*" hidden>
   </div>
   <div id="blocCopie" style="margin-top:2px">
     <button class="btn" id="btnCopieOpp">Copier sur la face opposée</button>
     <button class="btn" id="btnCopieTout">Copier sur les 4 faces</button>
   </div>
-  </div>
-
-  <div class="carte">
-  <h2>Photos d'exemple</h2>
+  <div class="sousTitre" style="margin-top:10px">Qualité d'impression</div>
+  <div class="reso" id="reso">Aucune photo sur cette face.</div>
+  <div class="note" id="resoNote"></div>
+  <div class="sep"></div>
+  <div class="sousTitre">Ou partir d'une photo d'exemple</div>
   <div class="galerie" id="galerie"></div>
   <div class="note" id="galerieNote">Chargement de la galerie…</div>
-  </div>
+  </details>
 
-  <div class="carte">
-  <h2>Cadrage</h2>
+  <details class="carte" open>
+  <summary data-n="3">Cadrage</summary>
   <div class="row"><label>Zoom</label><input type="range" id="zoom" min="-1.2" max="1.4" step="0.005" value="0"><span class="val" id="zoomVal">100 %</span></div>
   <div>
     <button class="btn" id="btnRemplir" title="La photo couvre tout le panneau, fond perdu compris">Remplir le panneau</button>
@@ -195,10 +216,10 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
     <button class="btn" id="btnMiroir">Miroir</button>
   </div>
   <div class="note">Dans le gabarit 2D : glisser pour déplacer, molette (ou pincer) pour zoomer.</div>
-  </div>
+  </details>
 
-  <div class="carte">
-  <h2>Consignes de tri</h2>
+  <details class="carte">
+  <summary>Consignes de tri</summary>
   <div class="note" style="margin-top:0">Réserver des emplacements sur les panneaux : taille, forme et position au choix.</div>
   <button class="btn prim" id="btnZoneAjout">+ Ajouter un emplacement</button>
   <div class="zones" id="listeZones"></div>
@@ -233,16 +254,10 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
   </div>
   <label class="chk"><input type="checkbox" id="chkZones3D" checked> Afficher les emplacements dans la vue 3D</label>
   <div class="note">Dans le gabarit 2D : glisser un emplacement pour le déplacer, poignée bleue pour le redimensionner.</div>
-  </div>
+  </details>
 
-  <div class="carte">
-  <h2>Qualité d'impression</h2>
-  <div class="reso" id="reso">Aucune photo sur cette face.</div>
-  <div class="note" id="resoNote"></div>
-  </div>
-
-  <div class="carte">
-  <h2>Apparence</h2>
+  <details class="carte">
+  <summary>Apparence</summary>
   <div class="row"><label>Montants et toit</label>
     <div class="swatches" id="swCorps"></div>
   </div>
@@ -251,28 +266,24 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
   <label class="chk"><input type="checkbox" id="chkSilhouette"> Silhouette à l'échelle (1,75 m)</label>
   <label class="chk"><input type="checkbox" id="chkRotation"> Rotation automatique</label>
   <label class="chk"><input type="checkbox" id="chkReperes" checked> Repères dans le gabarit 2D</label>
-  </div>
+  </details>
 
-  <div class="carte">
-  <h2>Exports</h2>
-  <button class="btn" id="btnCapture">Capture de la vue 3D</button>
-  <button class="btn prim" id="btnPlanche">Planche récapitulative</button>
-  <div class="note">PNG. La planche réunit la vue 3D et les 4 panneaux calés : support pour échanger avec un graphiste ou présenter un projet. Ce n'est pas le fichier d'impression (à produire en .ai CMJN selon le cahier des charges Astech).</div>
-  </div>
-
-  <div class="carte">
-  <h2>Dimensions utilisées</h2>
-  <details>
-    <summary>Voir le détail (réel / fictif)</summary>
+  <details class="carte">
+  <summary>Dimensions utilisées</summary>
     <table class="dims" id="tabDims"></table>
     <div class="note">« CRT » : cadre de réponse technique Astech. « déduit » : relevé sur les vues cotées, à ±10 mm. Astech annonce ±2 % sur les dimensions.</div>
   </details>
+  <div class="exportBar">
+    <button class="btn" id="btnCapture">Capture de la vue 3D</button>
+    <button class="btn prim" id="btnPlanche">Planche récapitulative</button>
+    <div class="note" title="La planche réunit la vue 3D et les 4 panneaux calés. Ce n'est pas le fichier d'impression (.ai CMJN selon le cahier des charges Astech).">Export PNG · pas le fichier d'impression</div>
   </div>
 </aside>
 
 <section class="views">
   <div class="v3d" id="v3d">
     <div class="toolbar">
+      <button id="btnAgrandir" title="Agrandir / réduire la vue 3D (touche G)">⤢ 3D seule</button>
       <button data-vue="avant">Avant</button>
       <button data-vue="droite">Droite</button>
       <button data-vue="arriere">Arrière</button>
@@ -2282,7 +2293,7 @@ function majResolution() {
   const t = cible(), box = $('reso'), note = $('resoNote');
   const recoPano = state.modele === 'NEC40' ? 'environ 6 000 × 3 000 px (conteneur 4 m³)' : 'environ 8 000 × 3 000 px (conteneur 5 m³)';
   note.textContent = 'Cahier des charges Astech : 70 à 100 dpi une fois la photo agrandie au format du conteneur, soit ' + recoPano + ' pour l’habillage complet. Photos à convertir en CMJN par le graphiste.';
-  if (!t.img || !t.place) { box.className = 'reso'; box.textContent = state.mode === 'pano' ? 'Aucune photo pour le tour.' : 'Aucune photo sur cette face.'; return; }
+  if (!t.img || !t.place) { box.className = 'reso'; box.textContent = (state.mode === 'pano' ? 'Aucune photo pour le tour.' : 'Aucune photo sur cette face.') + ' Ajoutez-en une pour contrôler sa définition.'; return; }
   const dpi = t.img.wPx / t.place.w * 25.4;
   let cls = 'ko', txt = 'insuffisante (< 70 dpi)';
   if (dpi >= 100) { cls = 'top'; txt = 'très bonne (≥ 100 dpi)'; } else if (dpi >= 70) { cls = 'ok'; txt = 'conforme (70–100 dpi)'; }
@@ -2293,14 +2304,18 @@ function majUI() {
   document.querySelectorAll('#segFlux button').forEach(b => b.classList.toggle('on', b.dataset.v === state.flux));
   document.querySelectorAll('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === state.mode));
   $('blocFaces').style.display = state.mode === 'face' ? '' : 'none';
-  $('blocCopie').style.display = state.mode === 'face' ? '' : 'none';
   $('faces').querySelectorAll('button').forEach(b => {
     b.classList.toggle('on', b.dataset.f === state.faceSel);
-    b.querySelector('.pt').classList.toggle('ok', !!state.faces[b.dataset.f].img);
+    const ft = state.faces[b.dataset.f], pt = b.querySelector('.pt');
+    const d = ft.img && ft.place ? ft.img.wPx / ft.place.w * 25.4 : 0;
+    pt.className = 'pt' + (ft.img ? (d >= 70 ? ' ok' : d >= 50 ? ' warn' : ' ko') : '');
+    b.title = ft.img ? Math.round(d) + ' dpi' : 'pas de photo';
   });
   const t = cible();
-  ['btnRetirer', 'btnRemplir', 'btnCentrer', 'btnMiroir'].forEach(id => $(id).disabled = !t.img);
-  $('btnCopieOpp').disabled = $('btnCopieTout').disabled = !(state.mode === 'face' && state.faces[state.faceSel].img);
+  ['btnRemplir', 'btnCentrer', 'btnMiroir'].forEach(id => $(id).disabled = !t.img);
+  $('btnRetirer').hidden = !t.img;
+  $('btnCharger').textContent = t.img ? 'Changer de photo…' : 'Choisir une photo…';
+  $('blocCopie').style.display = (state.mode === 'face' && state.faces[state.faceSel].img) ? '' : 'none';
   $('zoom').disabled = !t.img;
   const p = panneauDe(state.faceSel);
   $('info2d').innerHTML = state.mode === 'pano'
@@ -2497,6 +2512,46 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Delete' || e.key === 'Backspace') && state.zoneSel && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) $('zSuppr').click();
 });
 
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase(), i = '1234'.indexOf(k);
+  if (i >= 0 && k.length === 1) { state.faceSel = ['avant', 'droite', 'arriere', 'gauche'][i]; state.mode = 'face'; majUI(); marquer(); }
+  else if (k === 'r' && cible().img) $('btnRemplir').click();
+  else if (k === 'c' && cible().img) $('btnCentrer').click();
+  else if (k === 'g') $('btnAgrandir').click();
+});
+$('btnAgrandir').onclick = () => {
+  const on = document.querySelector('.layout').classList.toggle('zoom3d');
+  $('btnAgrandir').classList.toggle('on', on); $('btnAgrandir').textContent = on ? '⤡ Réduire' : '⤢ 3D seule';
+  redim3D(); marquer();
+};
+
+/* Sauvegarde automatique des réglages (sans les images) */
+const CLE = 'ncpa-covering-colonnes-v1';
+function sauver() {
+  try {
+    localStorage.setItem(CLE, JSON.stringify({flux: state.flux, mode: state.mode, faceSel: state.faceSel, paroi: state.paroi, fond: state.fond,
+      corps: state.corps, plaque: state.plaque, reperes: state.reperes, zones3D: state.zones3D,
+      zones: state.zones.map(z => { const c = {...z}; delete c.img; return c; })}));
+  } catch (e) {}
+}
+let aSauver = false;
+setInterval(() => { if (aSauver) { aSauver = false; sauver(); } }, 1000);
+$('btnReset').onclick = () => { if (confirm('Repartir de zéro ? Photos et emplacements seront effacés.')) { try { localStorage.removeItem(CLE); } catch (e) {} location.reload(); } };
+function restaurer() {
+  let d; try { d = JSON.parse(localStorage.getItem(CLE)); } catch (e) {}
+  if (!d || !FLUX[d.flux]) return;
+  state.flux = d.flux; state.modele = MODELES[FLUX[d.flux].modele].panneau; state.mode = d.mode === 'pano' ? 'pano' : 'face';
+  if (FACES.includes(d.faceSel)) state.faceSel = d.faceSel;
+  for (const k of ['paroi', 'fond', 'corps']) if (typeof d[k] === 'string') state[k] = d[k];
+  for (const k of ['plaque', 'reperes', 'zones3D']) if (typeof d[k] === 'boolean') state[k] = d[k];
+  state.zones = Array.isArray(d.zones) ? d.zones.filter(z => FACES.includes(z.face)) : [];
+  zoneNum = state.zones.reduce((m, z) => Math.max(m, z.id || 0), 0);
+  $('couleurParoi').value = state.paroi; $('fond').value = state.fond;
+  $('chkPlaque').checked = state.plaque; $('chkReperes').checked = state.reperes; $('chkZones3D').checked = state.zones3D;
+  $('swCorps').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x.dataset.h === state.corps));
+}
+
 /* =====================================================================
    8. EXPORTS
    ===================================================================== */
@@ -2577,6 +2632,7 @@ $('btnPlanche').onclick = () => {
 /* =====================================================================
    9. DÉMARRAGE
    ===================================================================== */
+restaurer();
 construireBoutonsFaces();
 construireColonne();
 majZones();
@@ -2587,7 +2643,7 @@ new ResizeObserver(() => { redim3D(); marquer(); }).observe(v3d);
 new ResizeObserver(marquer).observe(v2d);
 (function boucle() {
   requestAnimationFrame(boucle);
-  if (dirty) { dirty = false; peindreTextures(); dessiner2D(); majResolution(); majZoom(); }
+  if (dirty) { dirty = false; aSauver = true; peindreTextures(); dessiner2D(); majResolution(); majZoom(); }
   controls.update(); renderer.render(scene, camera);
 })();
 </script>
