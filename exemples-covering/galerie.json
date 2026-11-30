@@ -230,6 +230,96 @@
       "largeur": 3745,
       "hauteur": 2809,
       "empreinte": "26db42045210"
+    },
+    {
+      "fichier": "Boutique_et_facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52616.JPG",
+      "titre": "Boutique et facade a colombage",
+      "credit": "Studio jaunecitron Studio Jaune Citron / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Boutique_et_facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52616.jpg",
+      "largeur": 5867,
+      "hauteur": 3911,
+      "empreinte": "3c9d1467a28e"
+    },
+    {
+      "fichier": "Facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52661.JPG",
+      "titre": "Facade a colombage",
+      "credit": "Studio jaunecitron Studio Jaune Citron / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52661.jpg",
+      "largeur": 6000,
+      "hauteur": 4000,
+      "empreinte": "eebe87540680"
+    },
+    {
+      "fichier": "L_ancienne_epicerie-Baptiste_Lelouey_Visual_-__Normandie_Pays_d_Auge-35887.JPG",
+      "titre": "L'ancienne epicerie",
+      "credit": "Baptiste Lelouey Visual / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/L_ancienne_epicerie-Baptiste_Lelouey_Visual_-__Normandie_Pays_d_Auge-35887.jpg",
+      "largeur": 6000,
+      "hauteur": 4000,
+      "empreinte": "108bdcda979c"
+    },
+    {
+      "fichier": "Plage_de_Merville-Franceville-Plage-Normandie_Pays_d_Auge-53846.JPG",
+      "titre": "Plage de Merville",
+      "credit": "Franceville / Plage / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Plage_de_Merville-Franceville-Plage-Normandie_Pays_d_Auge-53846.jpg",
+      "largeur": 8064,
+      "hauteur": 6048,
+      "empreinte": "8b84f3c4080f"
+    },
+    {
+      "fichier": "Sulky_sur_la_plage_-_Sulky_passion-Photo_911_-__Normandie_Pays_d_Auge-37162.JPG",
+      "titre": "Sulky sur la plage",
+      "credit": "Sulky passion / Photo 911 / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Sulky_sur_la_plage_-_Sulky_passion-Photo_911_-__Normandie_Pays_d_Auge-37162.jpg",
+      "largeur": 5272,
+      "hauteur": 2962,
+      "empreinte": "46072f04aa80"
+    },
+    {
+      "fichier": "Sulky_sur_la_plage_-_Sulky_passion-Photo_911_-__Normandie_Pays_d_Auge-37167.JPG",
+      "titre": "Sulky sur la plage (2)",
+      "credit": "Sulky passion / Photo 911 / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Sulky_sur_la_plage_-_Sulky_passion-Photo_911_-__Normandie_Pays_d_Auge-37167.jpg",
+      "largeur": 5976,
+      "hauteur": 4648,
+      "empreinte": "dfe893055ee4"
+    },
+    {
+      "fichier": "Vache_et_campagne_Ferme_de_Montavigny-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-54843.JPG",
+      "titre": "Vache et campagne Ferme de Montavigny",
+      "credit": "Studio jaunecitron Studio Jaune Citron / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Vache_et_campagne_Ferme_de_Montavigny-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-54843.jpg",
+      "largeur": 6825,
+      "hauteur": 4550,
+      "empreinte": "108f351bda20"
+    },
+    {
+      "fichier": "Vue_aerienne_de_l_estuaire_de_la_Dives-Normandie_Pays_d_Auge-53821.JPG",
+      "titre": "Vue aerienne de l'estuaire de la Dives",
+      "credit": "Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Vue_aerienne_de_l_estuaire_de_la_Dives-Normandie_Pays_d_Auge-53821.jpg",
+      "largeur": 3807,
+      "hauteur": 2855,
+      "empreinte": "744d965f7569"
+    },
+    {
+      "fichier": "Vue_aerienne_falaises_des_Vaches_Noires-Normandie_Pays_d_Auge-54985.JPG",
+      "titre": "Vue aerienne falaises des Vaches Noires",
+      "credit": "Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Vue_aerienne_falaises_des_Vaches_Noires-Normandie_Pays_d_Auge-54985.jpg",
+      "largeur": 4096,
+      "hauteur": 3072,
+      "empreinte": "0280e4fb3ac3"
     }
   ]
 }
