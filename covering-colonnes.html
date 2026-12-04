@@ -177,7 +177,7 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
     <button data-v="omr">OMR</button>
   </div>
   <div class="note" id="noteModele"></div>
-  <div class="row"><label>Paroi d'orifice</label><input type="color" id="couleurParoi" value="#3e8e3a"><span class="note" style="margin:0">couleur du bandeau haut</span></div>
+  <div class="row"><label>Paroi d'orifice</label><input type="color" id="couleurParoi" value="#57a639"><span class="note" id="ralParoi" style="margin:0">RAL 6018 Vert jaune</span></div>
   </details>
 
   <details class="carte" open>
@@ -261,7 +261,7 @@ table.dims td:last-child{text-align:right;white-space:nowrap;font-variant-numeri
   <div class="row"><label>Montants et toit</label>
     <div class="swatches" id="swCorps"></div>
   </div>
-  <div class="row"><label>Fond du panneau</label><input type="color" id="fond" value="#ffffff"><span class="note" style="margin:0">si la photo ne couvre pas tout</span></div>
+  <div class="row"><label>Fond du panneau</label><input type="color" id="fond" value="#b4b8ba"><span class="note" style="margin:0">métal brut (parois sans peinture), visible si la photo ne couvre pas tout</span></div>
   <label class="chk"><input type="checkbox" id="chkPlaque" checked> Plaque d'identification (faces latérales)</label>
   <label class="chk"><input type="checkbox" id="chkSilhouette"> Silhouette à l'échelle (1,75 m)</label>
   <label class="chk"><input type="checkbox" id="chkRotation"> Rotation automatique</label>
@@ -1472,14 +1472,15 @@ const MODELES = {
 };
 // Flux et orifices retenus : 2 orifices par paroi, parois avant et arrière (4 par conteneur)
 const FLUX = {
-  verre: {nom: 'Verre', modele: 'EC40', couleurParoi: '#3e8e3a', orifice: 'V0'},
-  emballages: {nom: 'Emballages', modele: 'EC49', couleurParoi: '#cfae2a', orifice: 'M2'},
-  omr: {nom: 'OMR', modele: 'EC49', couleurParoi: '#6b6f73', orifice: 'OP3'}
+  // Couleurs : bon de commande Astech CC7773 (équivalents écran approximatifs des RAL)
+  verre: {nom: 'Verre', modele: 'EC40', couleurParoi: '#57a639', ral: 'RAL 6018 Vert jaune', orifice: 'V0'},
+  emballages: {nom: 'Emballages', modele: 'EC49', couleurParoi: '#f3da0b', ral: 'RAL 1018 Jaune zinc', orifice: 'M2'},
+  omr: {nom: 'OMR', modele: 'EC49', couleurParoi: '#434b4d', ral: 'RAL 7015 Gris ardoise', orifice: 'OP3'}
 };
 const ORIFICES = {
   V0: {libelle: 'V0 : 2 × Ø200 (collerette caoutchouc)', cx: 310, cy: 230, d: 200, collerette: 290},  // cy : depuis le bas de la paroi
-  OP3: {libelle: 'OMR : 2 clapets 550 × 350', x0: 146, x1: 696, basSol: 1291, h: 350},
-  M2: {libelle: 'Multi M2 : 2 × 330 mm', cx: 365, cy: 230, w: 330, hCorps: 160, lCorps: 230, hOreille: 100}
+  OP3: {libelle: 'OMR : 2 trappes à pousser 450 × 550', x0: 146, x1: 696, basSol: 1245, h: 450},   // 550 de large × 450 de haut (seul sens qui tient dans la paroi)
+  M2: {libelle: 'Multi M2 : clapet 530 × 100 + 330 × 230', cx: 365, cy: 230, w: 530, hCorps: 230, lCorps: 330, hOreille: 100}
 };
 const CONSTRUCTION = {
   epParoi: 6,          // corps extérieur = dimensions internes + 2 × 6
@@ -1510,7 +1511,7 @@ const state = {
   flux: 'verre', modele: 'NEC40', paroi: FLUX.verre.couleurParoi, mode: 'face', faceSel: 'avant',
   faces: {avant: {}, droite: {}, arriere: {}, gauche: {}},   // {img, place}
   pano: {},
-  fond: '#ffffff', corps: COULEURS_CORPS[0].hex,
+  fond: '#b4b8ba', corps: COULEURS_CORPS[1].hex,   // coins et toit RAL 7016 (CC7773) ; parois sans peinture
   plaque: true, silhouette: false, rotation: false, reperes: true,
   zones: [], zoneSel: null, zones3D: true
 };
@@ -1808,6 +1809,7 @@ let silhouette = null;
 
 function matCorps(hex, clair) {
   const c = new THREE.Color(hex); if (clair) c.offsetHSL(0, 0, 0.05);
+  c.convertSRGBToLinear();   // sortie sRGB : sans conversion, les RAL ressortent trop clairs
   return new THREE.MeshStandardMaterial({color: c, roughness: .55, metalness: .25});
 }
 function geomDepuisPoints(tris) {
@@ -2054,7 +2056,7 @@ function peindreParoi(P) {
     } else if (o === ORIFICES.OP3) {
       const xa = sx > 0 ? o.x0 : -o.x1, w = o.x1 - o.x0, y = o.basSol;
       ctx.fillStyle = '#2a2c2e'; ctx.fillRect(xa - 14, y - 14, w + 28, o.h + 28);
-      const g2 = ctx.createLinearGradient(0, y, 0, y + o.h); g2.addColorStop(0, '#8c1a1b'); g2.addColorStop(1, '#b02524');
+      const g2 = ctx.createLinearGradient(0, y, 0, y + o.h); g2.addColorStop(0, '#2f3436'); g2.addColorStop(1, '#4a5153');
       ctx.fillStyle = g2; ctx.fillRect(xa, y, w, o.h);
       ctx.fillStyle = 'rgba(0,0,0,.35)'; roundRect(ctx, xa + w / 2 - 90, y + o.h - 70, 180, 34, 12); ctx.fill();
       for (const vx of [xa - 30, xa + w + 30]) for (const vy of [y + 20, y + o.h - 20]) vis(vx, vy);
@@ -2337,6 +2339,7 @@ function majTableDims() {
     [`Hauteur bord du toit / faîtage ${C}`, `${fmt(m.hBord)} / ${fmt(m.hFaitage)}`],
     [`Hauteur avec préhension Kinshofer ${C}`, fmt(m.hTotal)],
     [`Orifices : ${o.libelle} ${C}`, '4 par conteneur'],
+    [`Couleurs commande CC7773 ${R.replace('plan Astech', 'commande')}`, `paroi ${FLUX[state.flux].ral.slice(4, 8)} · coins/toit 7016`],
     [`Corps extérieur (internes + parois) ${D}`, `${fmt(LARG())} × ${fmt(PROF())}`],
     [`Bas des panneaux au-dessus du sol ${D}`, fmt(basPanneaux())],
     [`Bas de la paroi d'orifice ${D}`, fmt(basParoi())],
@@ -2427,7 +2430,7 @@ function majGalerie() {
 $('segFlux').querySelectorAll('button').forEach(b => b.onclick = () => {
   const avant = state.modele;
   state.flux = b.dataset.v; state.modele = MODELES[FLUX[state.flux].modele].panneau;
-  state.paroi = FLUX[state.flux].couleurParoi; $('couleurParoi').value = state.paroi;
+  state.paroi = FLUX[state.flux].couleurParoi; $('couleurParoi').value = state.paroi; majRal();
   construireColonne();
   if (avant !== state.modele) {
     for (const f of FACES) { const t = state.faces[f]; if (t.img && (f === 'avant' || f === 'arriere')) remplir(t, 'face', f); }
@@ -2435,7 +2438,8 @@ $('segFlux').querySelectorAll('button').forEach(b => b.onclick = () => {
   }
   majTableDims(); majUI();
 });
-$('couleurParoi').oninput = e => { state.paroi = e.target.value; marquer(); };
+function majRal() { const f = FLUX[state.flux]; $('ralParoi').textContent = state.paroi.toLowerCase() === f.couleurParoi ? f.ral : 'personnalisée (commande : ' + f.ral + ')'; }
+$('couleurParoi').oninput = e => { state.paroi = e.target.value; majRal(); marquer(); };
 $('segMode').querySelectorAll('button').forEach(b => b.onclick = () => { state.mode = b.dataset.v; majUI(); marquer(); });
 $('btnCharger').onclick = () => $('fichier').click();
 $('fichier').onchange = e => { const f = e.target.files[0]; if (f) lireFichier(f); e.target.value = ''; };
@@ -2457,7 +2461,7 @@ $('chkSilhouette').onchange = e => { state.silhouette = e.target.checked; placer
 $('chkRotation').onchange = e => { state.rotation = e.target.checked; controls.autoRotate = state.rotation; };
 $('chkReperes').onchange = e => { state.reperes = e.target.checked; marquer(); };
 document.querySelectorAll('.toolbar button').forEach(b => b.onclick = () => vue(b.dataset.vue));
-$('swCorps').innerHTML = COULEURS_CORPS.map((c, i) => `<span class="sw${i ? '' : ' on'}" title="${c.nom}" data-h="${c.hex}" style="background:${c.hex}"></span>`).join('');
+$('swCorps').innerHTML = COULEURS_CORPS.map((c, i) => `<span class="sw${c.hex === state.corps ? ' on' : ''}" title="${c.nom}" data-h="${c.hex}" style="background:${c.hex}"></span>`).join('');
 $('swCorps').querySelectorAll('.sw').forEach(s => s.onclick = () => {
   state.corps = s.dataset.h; $('swCorps').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === s)); construireColonne();
 });
@@ -2632,7 +2636,7 @@ $('btnPlanche').onclick = () => {
 /* =====================================================================
    9. DÉMARRAGE
    ===================================================================== */
-restaurer();
+restaurer(); majRal();
 construireBoutonsFaces();
 construireColonne();
 majZones();
