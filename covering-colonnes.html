@@ -1780,14 +1780,18 @@ controls.minDistance = 1.2; controls.maxDistance = 25;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.autoRotateSpeed = 1.4;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8d9188, 0.72));
-const soleil = new THREE.DirectionalLight(0xffffff, 0.95);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xa4a89f, 0.85));
+const soleil = new THREE.DirectionalLight(0xffffff, 0.85);
 soleil.position.set(4.5, 7.5, 5.5);
 soleil.castShadow = true;
 soleil.shadow.mapSize.set(2048, 2048);
 Object.assign(soleil.shadow.camera, {left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 25});
 soleil.shadow.bias = -0.0004;
 scene.add(soleil);
+// Lumière d'appoint (sans ombre) côté opposé au soleil : adoucit les faces arrière et gauche
+const appoint = new THREE.DirectionalLight(0xffffff, 0.5);
+appoint.position.set(-4.5, 4, -5.5);
+scene.add(appoint);
 
 // Sol (enrobé clair)
 (function sol() {
