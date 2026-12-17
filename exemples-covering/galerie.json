@@ -2,36 +2,6 @@
   "_aide": "Liste mise à jour automatiquement à chaque push. Vous pouvez modifier « titre », « credit » et « description » (et l'ordre des photos) : ces valeurs ne sont jamais écrasées.",
   "photos": [
     {
-      "fichier": "Dunes_de_sables_et_oyats-Eyes_of_GD_-__Normandie_Pays_d_Auge-51389.JPG",
-      "titre": "Dunes de sables et oyats",
-      "credit": "Eyes of GD / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Dunes_de_sables_et_oyats-Eyes_of_GD_-__Normandie_Pays_d_Auge-51389.jpg",
-      "largeur": 5822,
-      "hauteur": 3881,
-      "empreinte": "9c5d0cbe5700"
-    },
-    {
-      "fichier": "Dunes_et_oyats_sur_la_plage-Normandie_Pays_d_Auge-44719.JPG",
-      "titre": "Dunes et oyats sur la plage",
-      "credit": "Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Dunes_et_oyats_sur_la_plage-Normandie_Pays_d_Auge-44719.jpg",
-      "largeur": 5927,
-      "hauteur": 3951,
-      "empreinte": "8932c70f447f"
-    },
-    {
-      "fichier": "Estuaire_de_l_Orne-Eyes_of_GD_-__Normandie_Pays_d_Auge-41462.JPG",
-      "titre": "Estuaire de l'Orne",
-      "credit": "Eyes of GD / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Estuaire_de_l_Orne-Eyes_of_GD_-__Normandie_Pays_d_Auge-41462.jpg",
-      "largeur": 7943,
-      "hauteur": 5592,
-      "empreinte": "9fec0f19ddc9"
-    },
-    {
       "fichier": "Famille_qui_se_balade-Camille_Plichard_-__Normandie_Pays_d_Auge-35633.JPG",
       "titre": "Famille qui se balade",
       "credit": "Camille Plichard / Normandie Pays d'Auge",
@@ -40,46 +10,6 @@
       "largeur": 6612,
       "hauteur": 4408,
       "empreinte": "f02e37292e8f"
-    },
-    {
-      "fichier": "Les_marais-Eyes_of_GD_-__Normandie_Pays_d_Auge-41456.JPG",
-      "titre": "Les marais",
-      "credit": "Eyes of GD / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Les_marais-Eyes_of_GD_-__Normandie_Pays_d_Auge-41456.jpg",
-      "largeur": 8043,
-      "hauteur": 6032,
-      "empreinte": "b149f5fe06f0"
-    },
-    {
-      "fichier": "Les_marais-Eyes_of_GD_-__Normandie_Pays_d_Auge-41460.JPG",
-      "titre": "Les marais (2)",
-      "credit": "Eyes of GD / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Les_marais-Eyes_of_GD_-__Normandie_Pays_d_Auge-41460.jpg",
-      "largeur": 8000,
-      "hauteur": 5632,
-      "empreinte": "6d1bacbe8f9a"
-    },
-    {
-      "fichier": "Normandie_Pays_d_Auge-52365.JPG",
-      "titre": "Jument et poulain au pré",
-      "credit": "Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Normandie_Pays_d_Auge-52365.jpg",
-      "largeur": 5815,
-      "hauteur": 3877,
-      "empreinte": "d85221887b68"
-    },
-    {
-      "fichier": "Pommiers_en_fleurs-Normandie_Pays_d_Auge-44647.JPG",
-      "titre": "Pommiers en fleurs",
-      "credit": "Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Pommiers_en_fleurs-Normandie_Pays_d_Auge-44647.jpg",
-      "largeur": 5673,
-      "hauteur": 3782,
-      "empreinte": "f75755058109"
     },
     {
       "fichier": "Port_de_plaisance_de_Merville-Franceville-Plage-Eyes_of_GD_-__Normandie_Pays_d_Auge-41471.JPG",
@@ -99,137 +29,7 @@
       "vignette": "vignettes/Vaches_sous_les_pommiers-Normandie_Pays_d_Auge-44628.jpg",
       "largeur": 6000,
       "hauteur": 4000,
-      "empreinte": "26172b8fc44c"
-    },
-    {
-      "fichier": "Boutique_et_facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52616.JPG",
-      "titre": "Boutique et facade a colombage",
-      "credit": "Studio jaunecitron Studio Jaune Citron / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Boutique_et_facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52616.jpg",
-      "largeur": 5867,
-      "hauteur": 3911,
-      "empreinte": "a525ced5b906"
-    },
-    {
-      "fichier": "Facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52661.JPG",
-      "titre": "Facade a colombage",
-      "credit": "Studio jaunecitron Studio Jaune Citron / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Facade_a_colombage-_studio_jaunecitron___Studio_Jaune_Citron_-_Normandie_Pays_d_Auge-52661.jpg",
-      "largeur": 6000,
-      "hauteur": 4000,
-      "empreinte": "286d2122b25d"
-    },
-    {
-      "fichier": "L_ancienne_epicerie-Baptiste_Lelouey_Visual_-__Normandie_Pays_d_Auge-35887.JPG",
-      "titre": "L'ancienne epicerie",
-      "credit": "Baptiste Lelouey Visual / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/L_ancienne_epicerie-Baptiste_Lelouey_Visual_-__Normandie_Pays_d_Auge-35887.jpg",
-      "largeur": 6000,
-      "hauteur": 4000,
-      "empreinte": "79f96b6cfe19"
-    },
-    {
-      "fichier": "Sulky_sur_la_plage_-_Sulky_passion-Photo_911_-__Normandie_Pays_d_Auge-37162.JPG",
-      "titre": "Sulky sur la plage",
-      "credit": "Sulky passion / Photo 911 / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Sulky_sur_la_plage_-_Sulky_passion-Photo_911_-__Normandie_Pays_d_Auge-37162.jpg",
-      "largeur": 5272,
-      "hauteur": 2962,
-      "empreinte": "d5ea2540416c"
-    },
-    {
-      "fichier": "Vue_aerienne_de_l_estuaire_de_la_Dives-Normandie_Pays_d_Auge-53821.JPG",
-      "titre": "Vue aerienne de l'estuaire de la Dives",
-      "credit": "Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Vue_aerienne_de_l_estuaire_de_la_Dives-Normandie_Pays_d_Auge-53821.jpg",
-      "largeur": 3807,
-      "hauteur": 2855,
-      "empreinte": "cbd5e2719d3e"
-    },
-    {
-      "fichier": "Balade_sous_les_arbres-Camille_Plichard_-__Normandie_Pays_d_Auge-35346.JPG",
-      "titre": "Balade sous les arbres",
-      "credit": "Camille Plichard / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Balade_sous_les_arbres-Camille_Plichard_-__Normandie_Pays_d_Auge-35346.jpg",
-      "largeur": 6720,
-      "hauteur": 4480,
-      "empreinte": "822bba0037db"
-    },
-    {
-      "fichier": "Campagne_vue_du_ciel-Normandie_Pays_d_Auge-44576-1200px.JPG",
-      "titre": "Campagne vue du ciel",
-      "credit": "Normandie Pays d'Auge / 44576 / 1200px",
-      "description": "",
-      "vignette": "vignettes/Campagne_vue_du_ciel-Normandie_Pays_d_Auge-44576-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 900,
-      "empreinte": "e1e282623de4"
-    },
-    {
-      "fichier": "Champ_de_culture_-_Jardins_Vert_Framboise-Normandie_Pays_d_Auge-52236-1200px.JPG",
-      "titre": "Champ de culture",
-      "credit": "Jardins Vert Framboise / Normandie Pays d'Auge / 52236 / 1200px",
-      "description": "",
-      "vignette": "vignettes/Champ_de_culture_-_Jardins_Vert_Framboise-Normandie_Pays_d_Auge-52236-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 800,
-      "empreinte": "22df9bcad864"
-    },
-    {
-      "fichier": "Chevaux-Eric_LARRAYADIEU_-__Normandie_Pays_d_Auge-19162-1200px.JPG",
-      "titre": "Chevaux",
-      "credit": "Eric LARRAYADIEU / Normandie Pays d'Auge / 19162 / 1200px",
-      "description": "",
-      "vignette": "vignettes/Chevaux-Eric_LARRAYADIEU_-__Normandie_Pays_d_Auge-19162-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 800,
-      "empreinte": "6bdd7d8d13ed"
-    },
-    {
-      "fichier": "Cygne_et_botte_de_foin-Camille_Plichard_-__Normandie_Pays_d_Auge-35427-1200px.JPG",
-      "titre": "Cygne et botte de foin",
-      "credit": "Camille Plichard / Normandie Pays d'Auge / 35427 / 1200px",
-      "description": "",
-      "vignette": "vignettes/Cygne_et_botte_de_foin-Camille_Plichard_-__Normandie_Pays_d_Auge-35427-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 800,
-      "empreinte": "0cf291be54fd"
-    },
-    {
-      "fichier": "Dunes_sur_la_plage-Normandie_Pays_d_Auge-44718.JPG",
-      "titre": "Dunes sur la plage",
-      "credit": "Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Dunes_sur_la_plage-Normandie_Pays_d_Auge-44718.jpg",
-      "largeur": 6000,
-      "hauteur": 4000,
-      "empreinte": "b9bcecdb9e96"
-    },
-    {
-      "fichier": "Facade_et_Colombage-Baptiste_Lelouey_Visual_-__Normandie_Pays_d_Auge-35909.JPG",
-      "titre": "Facade et Colombage",
-      "credit": "Baptiste Lelouey Visual / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Facade_et_Colombage-Baptiste_Lelouey_Visual_-__Normandie_Pays_d_Auge-35909.jpg",
-      "largeur": 4000,
-      "hauteur": 6000,
-      "empreinte": "38d476e66b0a"
-    },
-    {
-      "fichier": "Point_de_vue_sur_un_manoir-Camille_Plichard_-__Normandie_Pays_d_Auge-35587-1200px.JPG",
-      "titre": "Point de vue sur un manoir",
-      "credit": "Camille Plichard / Normandie Pays d'Auge / 35587 / 1200px",
-      "description": "",
-      "vignette": "vignettes/Point_de_vue_sur_un_manoir-Camille_Plichard_-__Normandie_Pays_d_Auge-35587-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 800,
-      "empreinte": "44a455cb1c42"
+      "empreinte": "5d24de39f1e4"
     },
     {
       "fichier": "Poules_sous_les_pommiers-Normandie_Pays_d_Auge-44593.JPG",
@@ -242,54 +42,24 @@
       "empreinte": "64f7af1dc82d"
     },
     {
-      "fichier": "Rochers_et_falaises_des_Vaches_Noires-Eyes_of_GD_-__Normandie_Pays_d_Auge-51356-1200px.JPG",
+      "fichier": "Facade_et_colombage-Eyes_of_GD_-__Normandie_Pays_d_Auge-51304.JPG",
+      "titre": "Facade et colombage",
+      "credit": "Eyes of GD / Normandie Pays d'Auge",
+      "description": "",
+      "vignette": "vignettes/Facade_et_colombage-Eyes_of_GD_-__Normandie_Pays_d_Auge-51304.jpg",
+      "largeur": 5901,
+      "hauteur": 3934,
+      "empreinte": "1461309d73e4"
+    },
+    {
+      "fichier": "Rochers_et_falaises_des_Vaches_Noires-Eyes_of_GD_-__Normandie_Pays_d_Auge-51356.JPG",
       "titre": "Rochers et falaises des Vaches Noires",
-      "credit": "Eyes of GD / Normandie Pays d'Auge / 51356 / 1200px",
+      "credit": "Eyes of GD / Normandie Pays d'Auge",
       "description": "",
-      "vignette": "vignettes/Rochers_et_falaises_des_Vaches_Noires-Eyes_of_GD_-__Normandie_Pays_d_Auge-51356-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 800,
-      "empreinte": "242ac4a7ca73"
-    },
-    {
-      "fichier": "Vache_dans_le_pre-Camille_Plichard_-__Normandie_Pays_d_Auge-35454-1200px.JPG",
-      "titre": "Vache dans le pre",
-      "credit": "Camille Plichard / Normandie Pays d'Auge / 35454 / 1200px",
-      "description": "",
-      "vignette": "vignettes/Vache_dans_le_pre-Camille_Plichard_-__Normandie_Pays_d_Auge-35454-1200px.jpg",
-      "largeur": 1200,
-      "hauteur": 799,
-      "empreinte": "d0f78ca93ff5"
-    },
-    {
-      "fichier": "Velomaritime_a_Houlgate-Normandie_Pays_d_Auge-44296.JPG",
-      "titre": "Velomaritime a Houlgate",
-      "credit": "Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Velomaritime_a_Houlgate-Normandie_Pays_d_Auge-44296.jpg",
-      "largeur": 6000,
-      "hauteur": 4000,
-      "empreinte": "ee6641c57346"
-    },
-    {
-      "fichier": "Vue_aerienne_de_l_estuaire_de_l_Orne-Photo_911_-__Normandie_Pays_d_Auge-37281.JPG",
-      "titre": "Vue aerienne de l'estuaire de l'Orne",
-      "credit": "Photo 911 / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Vue_aerienne_de_l_estuaire_de_l_Orne-Photo_911_-__Normandie_Pays_d_Auge-37281.jpg",
-      "largeur": 5272,
-      "hauteur": 2962,
-      "empreinte": "7607ebc1ff2f"
-    },
-    {
-      "fichier": "Vue_de_drone_Houlgate_plage-Photo_911_-__Normandie_Pays_d_Auge-33316.JPG",
-      "titre": "Vue de drone Houlgate plage",
-      "credit": "Photo 911 / Normandie Pays d'Auge",
-      "description": "",
-      "vignette": "vignettes/Vue_de_drone_Houlgate_plage-Photo_911_-__Normandie_Pays_d_Auge-33316.jpg",
-      "largeur": 5272,
-      "hauteur": 2962,
-      "empreinte": "c4f222030407"
+      "vignette": "vignettes/Rochers_et_falaises_des_Vaches_Noires-Eyes_of_GD_-__Normandie_Pays_d_Auge-51356.jpg",
+      "largeur": 5772,
+      "hauteur": 3848,
+      "empreinte": "198b8e7ba121"
     }
   ]
 }
