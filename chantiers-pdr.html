@@ -108,7 +108,7 @@ svg.dessin{flex:1;width:100%;min-height:0;display:block;touch-action:none;backgr
 #carte{flex:1;min-height:0;position:relative}
 #vue3d{flex:1;min-height:0;position:relative;background:#dfe6ea;overflow:hidden}
 #vue3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
-#bCarte3d[aria-pressed=true],#bCotes3d[aria-pressed=true]{background:var(--rouge);color:#fff}
+#bCarte3d[aria-pressed=true],#bCotes3d[aria-pressed=true],#bBacs[aria-pressed=true]{background:var(--rouge);color:#fff}
 .bandeau{position:absolute;z-index:5;left:50%;top:10px;transform:translateX(-50%);background:var(--rouge);color:#fff;padding:6px 12px;border-radius:4px;font-size:13.5px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .bandeau button{margin-left:8px;background:#fff;color:var(--rouge);border:0;border-radius:3px;padding:2px 8px;font:inherit;cursor:pointer}
 .aide{margin:0;padding:6px 10px 8px;font-size:12.5px;color:var(--gris);border-top:1px solid var(--ligne)}
@@ -323,6 +323,7 @@ tr.actif td{background:var(--vert-c)}
       <button type="button" role="tab" data-vue="3d" id="onglet3d">3D</button>
       <button type="button" role="tab" data-vue="carte">Orthophoto</button>
     </div>
+    <button type="button" class="b" id="bBacs" aria-pressed="true" title="Afficher ou masquer les bacs (vue de dessus, 3D, orthophoto et PDF)">Bacs</button>
     <div class="outilsCarte" id="outilsCarte" hidden>
       <div class="recherche"><input type="text" id="adresse" placeholder="Rechercher une adresse…" autocomplete="off" aria-label="Rechercher une adresse"><ul id="resAdresse" hidden></ul></div>
       <div class="seg" role="group" aria-label="Fond de carte">
@@ -4262,6 +4263,7 @@ const PANNEAU_TREILLIS = 14.4;  // m² (2,4 × 6 m)
 const ANCRAGE = 30;             // cm, ancrage des poteaux scellés dans le sol (pose hors dalle)
 // Bois du marché (lot 2 Bois et claustras, Évreux Bois) : lames 145 × 25 mm, lisses 45 × 70 mm en 3,00 m, poteaux 90 × 90 mm en 2,00 m
 const MARCHE = {lameL: 14.5, lameEp: 2.5, sec: 9, lisH7: 7, lisEp: 4.5, lisBarre: 300, potBarre: 200};
+const voirBacs = () => D.bacsVis !== false;   // bouton « Bacs » : affichage des bacs sur toutes les vues
 const anc = (st = S) => st.cl.pose === 'dalle' ? 0 : ANCRAGE;
 const FLUX = {OMr: 'Ordures ménagères', Emb: 'Emballages', Bio: 'Biodéchets'};
 const FLUX_COURT = {OMr: 'OMr', Emb: 'Emb.', Bio: 'Bio'};
@@ -4291,7 +4293,7 @@ function defPDRbase(nom){
   return {id: uid(), nom, lat: null, lng: null, angle: 0,
     L: 450, P: 270, ep: 12.5, perte: 10, arr: 0.5, cf: 10, coffEp: 2.7, treillis: true,
     cAv: 10, cCo: 5, cAr: 5, snap: 5, affM: false, auto: false, gapB: 10, fluxActif: 'OMr', grille: true,
-    couleurs: {OMr: '#555555', Emb: '#f1c40f', Bio: '#8d6e3f'},
+    couleurs: {OMr: '#7b8086', Emb: '#f1c40f', Bio: '#8d6e3f'},
     bacs: [
       {flux:'OMr', nom:'770 L', l:137, p:77, rot:0, x:5, y:8},
       {flux:'OMr', nom:'770 L', l:137, p:77, rot:0, x:152, y:8},
@@ -4330,6 +4332,7 @@ function normPDR(st){
   o.cl.cotes = {};
   COTES.forEach(k => o.cl.cotes[k] = {...defCote('aucun'), ...(((st && st.cl && st.cl.cotes) || {})[k] || d.cl.cotes[k])});
   o.couleurs = {...d.couleurs, ...((st && st.couleurs) || {})};
+  if ((o.couleurs.OMr || '').toLowerCase() === '#e74c3c') o.couleurs.OMr = d.couleurs.OMr;   // ancien rouge OMr → gris (demande d'Yves)
   o.bacs = Array.isArray(st && st.bacs) ? st.bacs.map(b => ({flux:'OMr', nom:'', rot:0, x:0, y:0, ...b})) : d.bacs;
   // Dossier enregistré avant la pose sur dalle : poteaux passés sur la dalle (dalle agrandie autour des bacs) et bois du marché
   if (st && st.cl && st.cl.pose === undefined){
@@ -4657,7 +4660,7 @@ function svgPlan(cl, Q, opts = {}){
   }
   // Bacs
   const it = items();
-  S.bacs.forEach((b, i) => {
+  if (voirBacs()) S.bacs.forEach((b, i) => {
     const a = it[i], coul = S.couleurs[b.flux] || '#999', fs = Math.min(2.6*u, a.w / 4.5, a.h / 3);
     const sel = i === SEL && !opts.export, pb = chev.has(i) || hors.has(i);
     g += `<g data-i="${i}" style="cursor:grab"><rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="${0.6*u}" fill="${eclaircir(coul,.62)}" stroke="${coul}" stroke-width="${0.3*u}"/>`;
@@ -4948,6 +4951,8 @@ function versFormulaire(){
   document.querySelectorAll('[data-orient]').forEach(b => b.setAttribute('aria-pressed', b.dataset.orient === S.cl.orient));
   document.querySelectorAll('[data-fond]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fond === D.fond));
   $('chkCadastre').checked = !!D.cadastre;
+  $('bBacs').setAttribute('aria-pressed', voirBacs());
+  $('bBacs').textContent = voirBacs() ? 'Bacs affichés' : 'Bacs masqués';
   document.querySelectorAll('#fluxChoix button').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.flux === S.fluxActif);
     b.querySelector('i').style.background = S.couleurs[b.dataset.flux];
@@ -5267,7 +5272,7 @@ function featuresPDR(p, i){
   const {cl} = calculer(p), f = [], actif = i === D.actif;
   const base = {i, actif, nom: p.nom};
   f.push(poly(p, 0, 0, p.L, p.P, {...base, k: 'dalle', eb: 0, eh: 0.03}));
-  items(p).forEach((a, j) => f.push(poly(p, a.x, a.y, a.w, a.h, {...base, k: 'bac', couleur: p.couleurs[p.bacs[j].flux] || '#999', eb: 0.03, eh: hBac(p.bacs[j]) / 100})));
+  if (voirBacs()) items(p).forEach((a, j) => f.push(poly(p, a.x, a.y, a.w, a.h, {...base, k: 'bac', couleur: p.couleurs[p.bacs[j].flux] || '#999', eb: 0.03, eh: hBac(p.bacs[j]) / 100})));
   if (cl){
     cl.cotes.forEach(co => co.bandes.forEach(b => {
       f.push(poly(p, b.x, b.y, b.w, b.h, {...base, k: 'bande', couleur: p.cl.couleur}));
@@ -5562,7 +5567,7 @@ function maquette(p){
   // Dalle (affleurante, 2 cm au-dessus du terrain)
   G.add(pave(0, 0, p.L, p.P, cst(2 - p.ep), cst(2), mat3('beton', '#c9c8c2', {r: 0.95}), false));
   // Bacs : cuve grise, couvercle à la couleur du flux, poignée et roues côté poignée
-  p.bacs.forEach(b => {
+  if (voirBacs()) p.bacs.forEach(b => {
     const d = dimsBac(b), h = hBac(b), coul = p.couleurs[b.flux] || '#999', x = b.x, z = b.y;
     G.add(pave(x + 2, z + 2, d.w - 4, d.h - 4, cst(8), cst(h - 5), mat3('cuve', '#4b5157', {r: 0.6})));
     G.add(pave(x, z, d.w, d.h, cst(h - 5), cst(h), mat3('lid' + coul, coul, {r: 0.5})));
@@ -5710,7 +5715,7 @@ function ouvrir3D(){
 }
 function maj3D(){
   if (!V3 || VUE !== '3d') return;
-  const cle = JSON.stringify(S) + D.cotes3d;
+  const cle = JSON.stringify(S) + D.cotes3d + voirBacs();
   $('bCotes3d').setAttribute('aria-pressed', D.cotes3d !== false);
   if (cle === V3.cle) return dessiner3D();
   if (V3.sc) V3.sc.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map){ o.material.map.dispose(); o.material.dispose(); } });
@@ -5728,6 +5733,7 @@ function dessiner3D(){
   V3.r.render(V3.sc, V3.cam);
 }
 document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => { if (!V3) return; placerCamera(V3.cam, S, b.dataset.cam, V3.ctl.target); V3.ctl.update(); dessiner3D(); }));
+$('bBacs').addEventListener('click', () => { D.bacsVis = !voirBacs(); render(); majCarte(); maj3D(); commitDiffere(); });
 $('bCotes3d').addEventListener('click', () => { D.cotes3d = D.cotes3d === false; maj3D(); commitDiffere(); });
 $('bPng3d').addEventListener('click', () => {
   if (!V3) return; dessiner3D();
