@@ -148,7 +148,7 @@ tr.actif td{background:var(--vert-c)}
   <input type="text" id="nomDossier" placeholder="Dossier (ex. Dozulé)" aria-label="Nom du dossier">
   <div class="pdrsel" role="group" aria-label="Point de regroupement en cours">
     <select id="selPDR" aria-label="PDR affiché"></select>
-    <button type="button" id="bAddPDR" title="Ajouter un nouveau PDR au dossier">+ PDR</button>
+    <button type="button" id="bAddPDR" title="Ajouter un PDR sans bac, avec les réglages du dossier">+ PDR</button>
     <button type="button" id="bDupPDR" title="Dupliquer ce PDR (même configuration)">Dupliquer</button>
     <button type="button" id="bDelPDR" title="Supprimer ce PDR du dossier">Suppr.</button>
   </div>
@@ -227,37 +227,16 @@ tr.actif td{background:var(--vert-c)}
     </div>
   </details>
 
-  <!-- CLAUSTRA : BOIS ET POTEAUX -->
+  <!-- CLAUSTRA : POSE ET POTEAUX -->
   <details id="dBois">
-    <summary>Claustra : lames et poteaux</summary>
+    <summary>Claustra : pose et poteaux</summary>
     <div class="seg" role="group" aria-label="Orientation des lames">
       <button type="button" data-orient="vertical">Lames verticales</button>
       <button type="button" data-orient="horizontal">Lames horizontales</button>
     </div>
-    <p class="note">Valeurs par défaut = bois du marché (Évreux Bois) : lames 145 × 25 mm, lisses 45 × 70 mm (barres de 3 m), poteaux 90 × 90 mm (2 m).</p>
-    <label class="l">Largeur d'une lame (cm) <input type="number" data-k="cl.lameL" min="1" step="any"></label>
-    <label class="l">Épaisseur d'une lame (cm) <input type="number" data-k="cl.lameEp" min="0.5" step="any"></label>
-    <label class="l">Jour entre lames (cm) <input type="number" data-k="cl.esp" min="0" step="any"></label>
-    <label class="l">Section des poteaux (cm) <input type="number" data-k="cl.sec" min="4" step="any"></label>
-    <label class="l">Travée maximale (cm) <input type="number" data-k="cl.maxT" min="30" step="10"></label>
-    <label class="l" id="libLisses">Lisses par travée <input type="number" data-k="cl.lisV" min="0" step="1"></label>
-    <label class="l">Lisses / montants : hauteur (cm) <input type="number" data-k="cl.lisL" min="1" step="any"></label>
-    <label class="l">Lisses / montants : épaisseur (cm) <input type="number" data-k="cl.lisEp" min="0.5" step="any"></label>
-    <div id="blocQuinconce">
-      <label class="c"><input type="checkbox" data-k="cl.lisQ"> Lisses en quinconce (une travée sur deux décalée)</label>
-      <label class="l" id="libDec">Décalage en hauteur (cm) <input type="number" data-k="cl.lisDec" min="0" step="any"></label>
-    </div>
-    <label class="l" id="libMontants">Montants intermédiaires par travée <input type="number" data-k="cl.lisH" min="0" step="1"></label>
-    <label class="l">Épaisseur du claustra (cm) <input type="number" data-k="cl.ep" min="2" step="any"></label>
-    <h3>Pose des poteaux</h3>
     <label class="l">Pose <select data-k="cl.pose"><option value="dalle">Sur la dalle (platines)</option><option value="sol">Hors dalle (scellés au sol)</option></select></label>
-    <div id="blocDalle">
-      <label class="l">Côté de la platine (cm) <input type="number" data-k="cl.plat" min="4" step="any"></label>
-      <label class="l">Recul platine / bord de dalle (cm) <input type="number" data-k="cl.recul" min="0" step="any"></label>
-      <p class="note">La dalle est agrandie automatiquement pour porter les poteaux et leurs platines, sans bouger les bacs. Les marges des bacs se mesurent alors jusqu'au claustra.</p>
-    </div>
+    <p class="note" id="notePose">La dalle est agrandie automatiquement pour porter les poteaux et leurs platines, sans bouger les bacs. Les marges des bacs se mesurent alors jusqu'au claustra.</p>
     <label class="l" id="libDeb">Débord par rapport à la dalle (cm) <input type="number" data-k="cl.deb" min="0" step="any"></label>
-    <label class="l">Marge bois et quincaillerie (%) <input type="number" data-k="margeBois" min="0" step="1"></label>
     <label class="c"><input type="checkbox" data-k="cl.couvertine"> Couvertine au sommet des lames</label>
     <h3>Poteaux par côté</h3>
     <div id="listePot"></div>
@@ -284,30 +263,48 @@ tr.actif td{background:var(--vert-c)}
     <p class="note">Sur l'orthophoto : glisser ✥ pour déplacer, ⟳ pour orienter (0° = arrière au nord), les carrés jaunes pour déplacer les poteaux intermédiaires. Le code INSEE limite strictement la recherche d'adresse à cette commune.</p>
   </details>
 
-  <!-- BÉTON -->
-  <details>
-    <summary>Béton et commande</summary>
+  <!-- RÉGLAGES COMMUNS À TOUS LES PDR -->
+  <details id="dCommuns">
+    <summary>Réglages du dossier</summary>
+    <p class="note">Communs à tous les PDR du dossier : une modification ici s'applique partout.</p>
+    <h3>Bois</h3>
+    <p class="note">Valeurs par défaut = bois du marché (Évreux Bois) : lames 145 × 25 mm, lisses 45 × 70 mm (barres de 3 m), poteaux 90 × 90 mm (2 m).</p>
+    <label class="l">Largeur d'une lame (cm) <input type="number" data-k="cl.lameL" min="1" step="any"></label>
+    <label class="l">Épaisseur d'une lame (cm) <input type="number" data-k="cl.lameEp" min="0.5" step="any"></label>
+    <label class="l">Jour entre lames (cm) <input type="number" data-k="cl.esp" min="0" step="any"></label>
+    <label class="l">Section des poteaux (cm) <input type="number" data-k="cl.sec" min="4" step="any"></label>
+    <label class="l">Travée maximale (cm) <input type="number" data-k="cl.maxT" min="30" step="10"></label>
+    <label class="l" id="libLisses">Lisses par travée <input type="number" data-k="cl.lisV" min="0" step="1"></label>
+    <label class="l" id="libMontants">Montants intermédiaires par travée <input type="number" data-k="cl.lisH" min="0" step="1"></label>
+    <label class="l">Lisses / montants : hauteur (cm) <input type="number" data-k="cl.lisL" min="1" step="any"></label>
+    <label class="l">Lisses / montants : épaisseur (cm) <input type="number" data-k="cl.lisEp" min="0.5" step="any"></label>
+    <div id="blocQuinconce">
+      <label class="c"><input type="checkbox" data-k="cl.lisQ"> Lisses en quinconce (une travée sur deux décalée)</label>
+      <label class="l" id="libDec">Décalage en hauteur (cm) <input type="number" data-k="cl.lisDec" min="0" step="any"></label>
+    </div>
+    <label class="l">Épaisseur du claustra (cm) <input type="number" data-k="cl.ep" min="2" step="any"></label>
+    <div id="blocDalle">
+      <label class="l">Côté de la platine (cm) <input type="number" data-k="cl.plat" min="4" step="any"></label>
+      <label class="l">Recul platine / bord de dalle (cm) <input type="number" data-k="cl.recul" min="0" step="any"></label>
+    </div>
+    <label class="l">Marge bois et quincaillerie (%) <input type="number" data-k="margeBois" min="0" step="1"></label>
+    <h3>Béton</h3>
     <label class="l">Épaisseur de dalle (cm) <input type="number" data-k="ep" min="5" step="any"></label>
     <div class="btns">
       <button type="button" class="b" data-ep="12.5">12,5 cm</button>
       <button type="button" class="b" data-ep="15">15 cm</button>
       <button type="button" class="b" data-ep="20">20 cm</button>
     </div>
-    <p class="note">15 cm pour le cas général, 20 cm si un véhicule peut rouler dessus. À valider avec le maçon selon la nature du sol.</p>
+    <p class="note">12,5 cm pour les PDR, 20 cm si un véhicule peut rouler dessus. À valider avec le maçon selon la nature du sol.</p>
     <label class="l">Pertes et surépaisseur (%) <input type="number" data-k="perte" min="0" step="1"></label>
     <label class="l">Arrondi de commande (m³) <input type="number" data-k="arr" min="0.1" step="0.1"></label>
     <label class="l">Couche de forme (cm) <input type="number" data-k="cf" min="0" step="any"></label>
     <label class="l">Épaisseur planches de coffrage (cm) <input type="number" data-k="coffEp" min="0" step="any"></label>
     <label class="c"><input type="checkbox" data-k="treillis"> Treillis soudé (panneaux 2,4 × 6 m)</label>
-  </details>
-
-  <!-- AFFICHAGE -->
-  <details>
-    <summary>Affichage</summary>
+    <h3>Affichage et couleurs</h3>
     <label class="c"><input type="checkbox" data-k="affM"> Afficher les marges sur le plan</label>
     <label class="c"><input type="checkbox" data-k="grille"> Afficher la grille</label>
     <label class="l">Pas de déplacement (cm) <input type="number" data-k="snap" min="1" step="1"></label>
-    <h3>Couleurs</h3>
     <label class="l">Ordures ménagères <input type="color" data-k="couleurs.OMr"></label>
     <label class="l">Emballages <input type="color" data-k="couleurs.Emb"></label>
     <label class="l">Biodéchets <input type="color" data-k="couleurs.Bio"></label>
@@ -4295,12 +4292,12 @@ function defPDRbase(nom){
     cAv: 10, cCo: 5, cAr: 5, snap: 5, affM: false, auto: false, gapB: 10, fluxActif: 'OMr', grille: true,
     couleurs: {OMr: '#7b8086', Emb: '#f1c40f', Bio: '#8d6e3f'},
     bacs: [
-      {flux:'OMr', nom:'770 L', l:137, p:77, rot:0, x:5, y:8},
-      {flux:'OMr', nom:'770 L', l:137, p:77, rot:0, x:152, y:8},
-      {flux:'Emb', nom:'770 L', l:137, p:77, rot:0, x:308, y:8},
-      {flux:'Emb', nom:'770 L', l:137, p:77, rot:180, x:5, y:185},
-      {flux:'Emb', nom:'770 L', l:137, p:77, rot:180, x:152, y:185},
-      {flux:'Emb', nom:'770 L', l:137, p:77, rot:180, x:308, y:185}],
+      {flux:'OMr', nom:'770 L', l:137, p:77, rot:0, x:5, y:6},
+      {flux:'OMr', nom:'770 L', l:137, p:77, rot:0, x:152, y:6},
+      {flux:'Emb', nom:'770 L', l:137, p:77, rot:0, x:308, y:6},
+      {flux:'Emb', nom:'770 L', l:137, p:77, rot:180, x:5, y:183},
+      {flux:'Emb', nom:'770 L', l:137, p:77, rot:180, x:152, y:183},
+      {flux:'Emb', nom:'770 L', l:137, p:77, rot:180, x:308, y:183}],
     cl: {on: true, ep: 12, deb: 5, orient: 'vertical', lameL: MARCHE.lameL, lameEp: MARCHE.lameEp, esp: 2, sec: MARCHE.sec, maxT: 180,
       lisV: 3, lisH: 1, lisL: MARCHE.lisH7, lisEp: MARCHE.lisEp, lisQ: false, lisDec: 15, couleur: '#8b5a2b', couvertine: false,
       pose: 'dalle', recul: 5, plat: 15,
@@ -4344,6 +4341,24 @@ function normPDR(st){
   }
   return o;
 }
+// Réglages communs à tous les PDR du dossier. Ils restent enregistrés dans chaque PDR (format de fichier inchangé),
+// mais une modification est appliquée à tous.
+const COMMUNS = {'cl.lameL': 'largeur des lames', 'cl.lameEp': 'épaisseur des lames', 'cl.esp': 'jour entre lames', 'cl.sec': 'section des poteaux',
+  'cl.maxT': 'travée maximale', 'cl.lisV': 'lisses par travée', 'cl.lisH': 'montants par travée', 'cl.lisL': 'hauteur des lisses', 'cl.lisEp': 'épaisseur des lisses',
+  'cl.lisQ': 'quinconce', 'cl.lisDec': 'décalage des lisses', 'cl.ep': 'épaisseur du claustra', 'cl.plat': 'platines', 'cl.recul': 'recul des platines',
+  margeBois: 'marge bois', ep: 'épaisseur de dalle', perte: 'pertes de béton', arr: 'arrondi de commande', cf: 'couche de forme', coffEp: 'planches de coffrage',
+  treillis: 'treillis', affM: 'affichage des marges', grille: 'grille', snap: 'pas de déplacement',
+  'couleurs.OMr': 'couleur ordures ménagères', 'couleurs.Emb': 'couleur emballages', 'couleurs.Bio': 'couleur biodéchets', 'cl.couleur': 'couleur du claustra'};
+// Écrit des réglages dans un PDR et adapte sa dalle si l'emprise du claustra change
+function regler(p, valeurs){
+  const d0 = decal(p);
+  Object.entries(valeurs).forEach(([k, v]) => ecrire(p, k, v));
+  recaler(p, d0, decal(p));
+}
+const communsDe = p => Object.fromEntries(Object.keys(COMMUNS).map(k => [k, lire(p, k)]));
+const communsDifferents = () => Object.keys(COMMUNS).filter(k => D.pdrs.some(p => lire(p, k) !== lire(S, k)));
+// PDR ajouté au dossier : réglages du dossier, aucun bac, dalle qui suit les bacs
+function nouveauPDR(nom){ const p = defPDR(nom); p.bacs = []; p.auto = true; regler(p, communsDe(S)); return p; }
 const defDossier = () => ({nom: '', insee: '', fond: 'ortho', cadastre: false, actif: 0, pdrs: [defPDR()]});
 
 let D = defDossier();
@@ -4555,10 +4570,11 @@ function quantites(st = S, cl = null){
       nMan: cl.postes.filter(p => p.manuel).length, pKind,
       pLong: Object.entries(pLong).map(([l, n]) => ({l: +l, n})).sort((a, b) => b.l - a.l),
       parLong: Object.entries(parLong).map(([l, n]) => ({l: +l, n})).sort((a, b) => b.l - a.l),
-      totalCmd: Math.ceil(total * m - 1e-9),
+      totalCmd: Object.values(parLong).reduce((a, n) => a + Math.ceil(n * m - 1e-9), 0),   // arrondi par longueur, comme dans le DQE
       barresLis: nbBarres(morcLis, MARCHE.lisBarre), morcLis: morcLis.length,
       pose: c.pose, platines: c.pose === 'dalle' ? nP : 0,
-      visL: total * 2, visP: nP * 4, equerres: nP * 2, chevilles: nP * (c.pose === 'dalle' ? 4 : 2), chapeaux: nP};
+      visL: total * 2 * (c.orient === 'vertical' ? Math.max(1, c.lisV) : 2 + c.lisH),   // 2 vis par lame à chaque appui
+       visP: nP * 4, equerres: nP * 2, chevilles: nP * (c.pose === 'dalle' ? 4 : 2), chapeaux: nP};
   }
   return Q;
 }
@@ -4787,7 +4803,7 @@ function htmlResultats(Q, cl){
   let h = `<div class="kpis"><div class="kpi"><b>${fr(Q.surf)} m²</b><span>Dalle ${fr(S.L,1)} × ${fr(S.P,1)} cm</span></div>
     <div class="kpi"><b>${fr(Q.volC,1)} m³</b><span>Béton à commander<br>≈ ${fr(Q.masse,1)} t</span></div>`;
   if (Q.cl) h += `<div class="kpi"><b>${Q.cl.nP}</b><span>poteaux${Q.cl.nMan ? `, dont ${Q.cl.nMan} déplacés` : ''}</span></div>
-    <div class="kpi"><b>${Q.cl.totalCmd}</b><span>lames à commander<br>(${Q.cl.total} + ${fr(S.margeBois,0)} %)</span></div>`;
+    <div class="kpi"><b>${Q.cl.totalCmd}</b><span>lames à commander<br>(${Q.cl.total} + marge)</span></div>`;
   h += `</div>`;
   const al = [];
   const {chev, hors} = conflits();
@@ -4795,6 +4811,9 @@ function htmlResultats(Q, cl){
   if (chev.size) al.push(['ko', `${chev.size} bacs se chevauchent.`]);
   if (hors.size) al.push(['ko', `${hors.size} bac${hors.size>1?'s sortent':' sort'} de la dalle.`]);
   if (cl){ cl.erreurs.forEach(e => al.push(['ko', e])); cl.avert.forEach(e => al.push(['warn', e])); }
+  if (m && !hors.size && Object.values(m).some(v => v < -0.05)) al.push(['ko', 'Des bacs empiètent sur le claustra.']);
+  const dif = communsDifferents();
+  if (dif.length) al.push(['warn', `Les PDR du dossier n'ont pas tous les mêmes réglages (${dif.map(k => COMMUNS[k]).join(', ')}).<br><button type="button" class="b s" data-aligner style="margin-top:5px">Appliquer ceux de « ${esc(S.nom)} » à tous</button>`]);
   if (S.lat == null) al.push(['warn', 'PDR pas encore placé sur l\'orthophoto.']);
   h += al.map(([k, t]) => `<div class="alerte ${k}">${t}</div>`).join('');
   if (Q.cl){
@@ -4830,26 +4849,54 @@ function htmlResultats(Q, cl){
   h += `<p class="note">Estimations indicatives, à valider avant commande.</p>`;
   return h;
 }
+// Commande de bois et de quincaillerie du dossier : lignes regroupées par section, longueur et pose,
+// avec la marge de chaque PDR, arrondies une seule fois. Sert à l'écran, au PDF et au DQE.
+const haut = v => Math.ceil(v - 1e-6);
+function commandes(lignes){
+  const C = {lames: new Map(), lisses: new Map(), poteaux: new Map(), chapeaux: new Map(), platines: new Map(), divers: new Map()};
+  const cumul = (map, cle, infos, n, m, plus = {}) => {
+    if (!n) return;
+    if (!map.has(cle)) map.set(cle, {...infos, n: 0, cmd: 0});
+    const g = map.get(cle); g.n += n; g.cmd += n * m;
+    Object.entries(plus).forEach(([k, v]) => { g[k] = (g[k] || 0) + v; });
+  };
+  lignes.forEach(({p, Q}) => {
+    if (!Q.cl) return;
+    const c = p.cl, k = Q.cl, m = k.m, dalle = c.pose === 'dalle';
+    k.parLong.forEach(x => cumul(C.lames, [c.lameL, c.lameEp, x.l].join(), {L: c.lameL, ep: c.lameEp, l: x.l}, x.n, m));
+    cumul(C.lisses, [c.lisEp, c.lisL].join(), {ep: c.lisEp, L: c.lisL}, k.lisses, m, {travees: k.travees, barres: k.barresLis});
+    k.pLong.forEach(x => cumul(C.poteaux, [c.sec, dalle, x.l].join(), {sec: c.sec, dalle, l: x.l}, x.n, m));
+    cumul(C.chapeaux, c.sec, {sec: c.sec}, k.chapeaux, m);
+    cumul(C.platines, dalle ? [c.plat, c.sec, c.recul].join() : 'sol' + c.sec, {dalle, plat: c.plat, sec: c.sec, recul: c.recul}, k.nP, m);
+    cumul(C.divers, 'visL', {}, k.visL, m); cumul(C.divers, 'visP', {}, k.visP, m); cumul(C.divers, 'equerres', {}, k.equerres, m);
+    cumul(C.divers, dalle ? 'goujons' : 'chevilles', {}, k.chevilles, m);
+    if (c.couvertine) cumul(C.divers, 'couv', {}, k.couv, m);
+  });
+  return C;
+}
+const totalCmd = map => [...map.values()].reduce((a, g) => a + haut(g.cmd), 0);
 function totauxDossier(){
   const T = {beton: 0, poteaux: 0, lames: 0, pLong: {}, lLong: {}, surf: 0, couv: 0};
   const lignes = D.pdrs.map(p => {
     const {cl, Q} = calculer(p);
     T.beton += Q.volC; T.surf += Q.surf;
     if (Q.cl){
-      T.poteaux += Q.cl.nP; T.lames += Q.cl.totalCmd; T.couv += Q.cl.couv;
+      T.poteaux += Q.cl.nP; T.lames += Q.cl.total; T.couv += Q.cl.couv;
       Q.cl.pLong.forEach(x => T.pLong[x.l] = (T.pLong[x.l] || 0) + x.n);
       Q.cl.parLong.forEach(x => T.lLong[x.l] = (T.lLong[x.l] || 0) + x.n);
     }
     return {p, cl, Q};
   });
+  T.cmd = commandes(lignes); T.lamesCmd = totalCmd(T.cmd.lames); T.poteauxCmd = totalCmd(T.cmd.poteaux);
   return {lignes, T};
 }
 function htmlDossier(){
   if (D.pdrs.length < 2) return '';
   const {lignes, T} = totauxDossier();
   return `<h2>Récapitulatif du dossier (${D.pdrs.length} PDR)</h2><table><tr><th>PDR</th><th class="v">Dalle</th><th class="v">Pot.</th><th class="v">Lames</th><th class="v">Béton</th></tr>` +
-    lignes.map(({p, Q}, i) => `<tr class="${i === D.actif ? 'actif' : ''}" data-act-pdr="${i}" style="cursor:pointer"><td>${esc(p.nom)}</td><td class="v">${fr(p.L/100)}×${fr(p.P/100)}</td><td class="v">${Q.cl ? Q.cl.nP : '–'}</td><td class="v">${Q.cl ? Q.cl.totalCmd : '–'}</td><td class="v">${fr(Q.volC,1)}</td></tr>`).join('') +
-    `<tr class="fort"><td>Total</td><td></td><td class="v">${T.poteaux}</td><td class="v">${T.lames}</td><td class="v">${fr(T.beton,1)} m³</td></tr></table>`;
+    lignes.map(({p, Q}, i) => `<tr class="${i === D.actif ? 'actif' : ''}" data-act-pdr="${i}" style="cursor:pointer"><td>${esc(p.nom)}</td><td class="v">${fr(p.L/100)}×${fr(p.P/100)}</td><td class="v">${Q.cl ? Q.cl.nP : '–'}</td><td class="v">${Q.cl ? Q.cl.total : '–'}</td><td class="v">${fr(Q.volC,1)}</td></tr>`).join('') +
+    `<tr class="fort"><td>Total</td><td></td><td class="v">${T.poteaux}</td><td class="v">${T.lames}</td><td class="v">${fr(T.beton,1)} m³</td></tr>
+    <tr><td colspan="2">À commander, marge bois incluse</td><td class="v">${T.poteauxCmd}</td><td class="v">${T.lamesCmd}</td><td></td></tr></table>`;
 }
 
 // =====================================================================
@@ -4942,11 +4989,13 @@ function versFormulaire(){
   if (document.activeElement !== $('nomDossier')) $('nomDossier').value = D.nom;
   if (document.activeElement !== $('insee')) $('insee').value = D.insee || '';
   $('blocClaustra').hidden = !S.cl.on;
-  $('libLisses').hidden = S.cl.orient !== 'vertical';
-  $('libMontants').hidden = S.cl.orient !== 'horizontal';
-  $('blocQuinconce').hidden = S.cl.orient !== 'vertical';
+  const orients = o => D.pdrs.some(p => p.cl.orient === o);   // réglages communs : utiles dès qu'un PDR les emploie
+  $('libLisses').hidden = !orients('vertical');
+  $('libMontants').hidden = !orients('horizontal');
+  $('blocQuinconce').hidden = !orients('vertical');
   $('libDec').hidden = !S.cl.lisQ;
-  $('blocDalle').hidden = S.cl.pose !== 'dalle';
+  $('blocDalle').hidden = !D.pdrs.some(p => p.cl.pose === 'dalle');
+  $('notePose').hidden = S.cl.pose !== 'dalle';
   $('libDeb').hidden = S.cl.pose === 'dalle';
   document.querySelectorAll('[data-orient]').forEach(b => b.setAttribute('aria-pressed', b.dataset.orient === S.cl.orient));
   document.querySelectorAll('[data-fond]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fond === D.fond));
@@ -4961,7 +5010,7 @@ function versFormulaire(){
   $('aide').textContent = VUE === 'carte'
     ? 'Glisser ✥ pour déplacer le PDR, ⟳ pour l\'orienter, les carrés jaunes pour déplacer les poteaux intermédiaires. Cliquer sur un autre PDR pour l\'afficher.'
     : VUE === 'plan'
-    ? 'Bacs : glisser pour déplacer, clic droit ou R pour pivoter, double-clic ou Suppr pour supprimer. Poteaux intermédiaires : glisser le long du claustra ; double-clic sur le claustra pour ajouter un poteau, sur un poteau pour le retirer.'
+    ? 'Bacs : glisser pour déplacer, clic droit ou R pour pivoter, Suppr pour supprimer. Poteaux intermédiaires : glisser le long du claustra ; double-clic sur le claustra pour ajouter un poteau, sur un poteau pour le retirer.'
     : VUE === '3d' ? 'Glisser : tourner autour · clic droit + glisser : se déplacer · molette : zoomer. Maquette indicative (hauteurs de bacs types).'
     : 'Élévation de chaque côté de claustra. Les poteaux bordés de jaune ont été placés à la main.';
   $('bUndo').disabled = HI <= 0;
@@ -5001,8 +5050,8 @@ function retablir(){ if (HI < HIST.length - 1){ HI++; restaurer(HIST[HI]); } }
 function activer(i){ D.actif = clamp(i, 0, D.pdrs.length - 1); S = D.pdrs[D.actif]; SEL = null; PLACER = false; render(); commitDiffere(); }
 $('selPDR').addEventListener('change', e => activer(+e.target.value));
 $('bAddPDR').addEventListener('click', () => {
-  const p = defPDR(`PDR ${D.pdrs.length + 1}`);
-  D.pdrs.push(p); D.actif = D.pdrs.length - 1; S = p;
+  const p = nouveauPDR(`PDR ${D.pdrs.length + 1}`);
+  D.pdrs.push(p); D.actif = D.pdrs.length - 1; S = p; SEL = null;
   if (MAP && VUE === 'carte'){ PLACER = true; }
   render(); commit();
 });
@@ -5010,23 +5059,26 @@ $('bDupPDR').addEventListener('click', () => {
   const p = normPDR(JSON.parse(JSON.stringify(S)));
   p.id = uid(); p.nom = `${S.nom} (copie)`;
   if (p.lat != null){ const o = versLngLat(S, S.L / 2 + S.L + 150, S.P / 2); p.lng = o[0]; p.lat = o[1]; }
-  D.pdrs.splice(D.actif + 1, 0, p); D.actif++; S = p; render(); commit();
+  D.pdrs.splice(D.actif + 1, 0, p); D.actif++; S = p; SEL = null; render(); commit();
 });
 $('bDelPDR').addEventListener('click', () => {
   if (D.pdrs.length < 2 || !confirm(`Supprimer « ${S.nom} » du dossier ?`)) return;
-  D.pdrs.splice(D.actif, 1); D.actif = Math.min(D.actif, D.pdrs.length - 1); S = D.pdrs[D.actif]; render(); commit();
+  D.pdrs.splice(D.actif, 1); D.actif = Math.min(D.actif, D.pdrs.length - 1); S = D.pdrs[D.actif]; SEL = null; render(); commit();
 });
 $('nomPDR').addEventListener('input', () => { S.nom = $('nomPDR').value; selectPDR(); majCarte(); commitDiffere(); });
 $('nomDossier').addEventListener('input', () => { D.nom = $('nomDossier').value; commitDiffere(); });
 $('insee').addEventListener('input', () => { D.insee = $('insee').value.trim(); commitDiffere(); });
-$('resultats').addEventListener('click', e => { const tr = e.target.closest('[data-act-pdr]'); if (tr) activer(+tr.dataset.actPdr); });
+$('resultats').addEventListener('click', e => {
+  if (e.target.closest('[data-aligner]')){ const v = communsDe(S); D.pdrs.forEach(p => { if (p !== S) regler(p, v); }); render(); commit(); return; }
+  const tr = e.target.closest('[data-act-pdr]'); if (tr) activer(+tr.dataset.actPdr);
+});
 
 // =====================================================================
 //  ACTIONS SUR LES BACS
 // =====================================================================
 function ajouterBac(nom, l, p){
   const bb = bbox(), b = {flux: S.fluxActif, nom, l, p, rot: 0, x: 0, y: 0};
-  if (bb){ b.x = r1(bb.x1 + S.gapB); b.y = r1(bb.y0); } else { b.x = S.cCo; b.y = S.cAr; }
+  if (bb){ b.x = r1(bb.x1 + S.gapB); b.y = r1(bb.y0); } else { const dc = decal(); b.x = r1(dc.gauche + S.cCo); b.y = r1(dc.arriere + S.cAr); }
   S.bacs.push(b); SEL = S.bacs.length - 1; render(); commit();
 }
 function pivoter(i){ const b = S.bacs[i]; if (!b) return; b.rot = (b.rot + 90) % 360; render(); commit(); }
@@ -5034,8 +5086,9 @@ function dupliquer(i){ const b = S.bacs[i]; if (!b) return; const bb = bbox(); S
 function supprimer(i){ if (!S.bacs[i]) return; S.bacs.splice(i, 1); SEL = null; render(); commit(); }
 function ranger(){
   const ordre = S.bacs.map((b, i) => i).sort((a, b) => S.bacs[a].x - S.bacs[b].x || S.bacs[a].y - S.bacs[b].y);
-  let x = S.cCo;
-  ordre.forEach(i => { const b = S.bacs[i], d = dimsBac(b); b.x = r1(x); b.y = S.cAr; x += d.w + S.gapB; });
+  const dc = decal();   // à l'intérieur du claustra quand il est posé sur la dalle
+  let x = dc.gauche + S.cCo;
+  ordre.forEach(i => { const b = S.bacs[i], d = dimsBac(b); b.x = r1(x); b.y = r1(dc.arriere + S.cAr); x += d.w + S.gapB; });
   render(); commit();
 }
 
@@ -5125,10 +5178,8 @@ svg.addEventListener('pointerdown', e => {
       return;
     }
     if (q.kind !== 'inter'){ $('aide').textContent = `${KINDS[q.kind].replace('Poteaux', 'Poteau')} : position fixe (définie par la dalle ou l'ouverture).`; return; }
-    seedManuel(co.id);
-    const mi = trouverManIdx(co.id, q.t); if (mi < 0) return;
     const [lo, hi] = bornesPoteau(co, q.t);
-    DRAG = {post: {x: q.x, y: q.y}, cote: co.id, mi, lo, hi, axeX: co.axeX, a: co.a, p0: p, t0: q.t, moved: false};
+    DRAG = {post: {x: q.x, y: q.y}, cote: co.id, mi: null, lo, hi, axeX: co.axeX, a: co.a, p0: p, t0: q.t, cx: e.clientX, cy: e.clientY, moved: false};
     svg.setPointerCapture(e.pointerId); render(); return;
   }
   const i = cibleBac(p);
@@ -5138,17 +5189,22 @@ svg.addEventListener('pointerdown', e => {
     else if (SEL !== null){ SEL = null; render(); }
     return;
   }
-  if (dbl('bac' + i)){ supprimer(i); return; }
-  SEL = i; DRAG = {p0: p, x0: S.bacs[i].x, y0: S.bacs[i].y, i, moved: false};
+  SEL = i; DRAG = {p0: p, x0: S.bacs[i].x, y0: S.bacs[i].y, i, cx: e.clientX, cy: e.clientY, moved: false};
   svg.setPointerCapture(e.pointerId); render();
 });
 svg.addEventListener('pointermove', e => {
   if (!DRAG) return;
+  if (!DRAG.moved && Math.hypot(e.clientX - DRAG.cx, e.clientY - DRAG.cy) < 4) return;   // simple clic : ne rien déplacer
   const q = pointSvg(e);
   if (DRAG.post){
     const d = DRAG.axeX ? q.x - DRAG.p0.x : q.y - DRAG.p0.y;
-    const t = r1(clamp(aimanter(DRAG.t0 + d), DRAG.lo, DRAG.hi)), m = S.cl.cotes[DRAG.cote].manuel;
-    if (m[DRAG.mi] === t) return;
+    const t = r1(clamp(aimanter(DRAG.t0 + d), DRAG.lo, DRAG.hi));
+    if (DRAG.mi === null){   // le côté passe en manuel au premier vrai déplacement
+      if (t === r1(DRAG.t0)) return;
+      seedManuel(DRAG.cote); DRAG.mi = trouverManIdx(DRAG.cote, DRAG.t0);
+    }
+    const m = S.cl.cotes[DRAG.cote].manuel;
+    if (DRAG.mi < 0 || m[DRAG.mi] === t) return;
     m[DRAG.mi] = t; DRAG.moved = true; DERNIER_CLIC = null;
     DRAG.post = DRAG.axeX ? {x: DRAG.a + t, y: DRAG.post.y} : {x: DRAG.post.x, y: DRAG.a + t};
     render(); return;
@@ -5204,9 +5260,9 @@ function lierChamps(racine){
       if (mH){ const cf = S.cl.cotes[mH[1]]; if (Math.abs(cf.hF - cf.hD) < 0.05) cf.hF = v; }
       const mP = /^cl\.cotes\.(\w+)\.ouvPos$/.exec(k);
       if (mP && v === 'perso'){ const cl = claustra(), co = cl && cl.cotes.find(c => c.id === mP[1]); if (co && co.ouv) S.cl.cotes[mP[1]].ouvX = r1(co.ouv.start); }
-      const d0 = decal(S);
-      ecrire(S, k, v);
-      if (k !== 'L' && k !== 'P') recaler(S, d0, decal(S));
+      if (k in COMMUNS) D.pdrs.forEach(p => regler(p, {[k]: v}));
+      else if (k === 'L' || k === 'P') ecrire(S, k, v);
+      else regler(S, {[k]: v});
       if (k === 'L' || k === 'P') S.auto = false;
       if (k === 'angle') S.angle = ((v % 360) + 360) % 360;
       render(); commitDiffere();
@@ -5216,7 +5272,7 @@ function lierChamps(racine){
 }
 lierChamps(document);
 $('bHTous').addEventListener('click', () => { const h = parseFloat($('hTous').value); if (!(h >= 20)) return; COTES.forEach(k => { S.cl.cotes[k].hD = h; S.cl.cotes[k].hF = h; }); render(); commit(); });
-document.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => { S.ep = +b.dataset.ep; render(); commit(); }));
+document.querySelectorAll('[data-ep]').forEach(b => b.addEventListener('click', () => { D.pdrs.forEach(p => { p.ep = +b.dataset.ep; }); render(); commit(); }));
 document.querySelectorAll('[data-orient]').forEach(b => b.addEventListener('click', () => { S.cl.orient = b.dataset.orient; render(); commit(); }));
 document.querySelectorAll('[data-rot]').forEach(b => b.addEventListener('click', () => { S.angle = ((S.angle + +b.dataset.rot) % 360 + 360) % 360; render(); commit(); }));
 document.querySelectorAll('[data-vue]').forEach(b => b.addEventListener('click', () => { VUE = b.dataset.vue; render(); if (VUE === 'carte') ouvrirCarte(); if (VUE === '3d') ouvrir3D(); }));
@@ -5250,6 +5306,7 @@ const URL_POSITRON = 'https://tiles.openfreemap.org/styles/positron';
 const URL_ORTHO = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image%2Fjpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 const URL_CADASTRE = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=CADASTRALPARCELS.PARCELLAIRE_EXPRESS&STYLE=PCI%20vecteur&FORMAT=image%2Fpng&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 const CENTRE_NCPA = [-0.0396, 49.2496];   // Dozulé
+let CARTE_PRETE = false;   // style chargé : couches et sources modifiables, même si des tuiles sont encore en cours de chargement
 let MAP = null, STYLE_BASE = undefined, BASE_IDS = [], MK = {centre: null, rot: null, posts: [], labels: []};
 const R_TERRE = 6378137;
 function versLngLat(st, x, y){
@@ -5344,7 +5401,7 @@ async function ouvrirCarte(){
     zoom: S.lat != null || placed.length ? 20 : 14, maxZoom: 22.5, attributionControl: {compact: true}, dragRotate: false, touchPitch: false, maxPitch: 75});
   MAP.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
   MAP.addControl(new maplibregl.ScaleControl({unit: 'metric'}), 'bottom-left');
-  MAP.on('load', () => majCarte());
+  MAP.on('style.load', () => { CARTE_PRETE = true; majCarte(); if (CARTE3D) basculerRelief(true); });
   MAP.on('click', e => {
     if (PLACER){ S.lng = e.lngLat.lng; S.lat = e.lngLat.lat; PLACER = false; render(); commit(); return; }
     const f = MAP.queryRenderedFeatures(e.point, {layers: ['pdr-dalle', 'pdr-bande', 'pdr-bac']})[0];
@@ -5358,7 +5415,7 @@ let CARTE3D = false;
 const PLATS = ['pdr-bac', 'pdr-bande', 'pdr-poteau'];
 function basculerRelief(on){
   CARTE3D = on; $('bCarte3d').setAttribute('aria-pressed', on);
-  if (!MAP) return;
+  if (!CARTE_PRETE) return;
   MAP.setLayoutProperty('pdr-3d', 'visibility', on ? 'visible' : 'none');
   PLATS.forEach(id => MAP.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible'));
   if (on){ MAP.dragRotate.enable(); MAP.touchZoomRotate.enableRotation(); MAP.easeTo({pitch: 60, bearing: MAP.getBearing() || -20, zoom: Math.max(MAP.getZoom(), 20), duration: 700}); }
@@ -5366,7 +5423,7 @@ function basculerRelief(on){
 }
 $('bCarte3d').addEventListener('click', () => basculerRelief(!CARTE3D));
 function changerFond(){
-  if (!MAP || !MAP.isStyleLoaded()) return;
+  if (!CARTE_PRETE) return;
   BASE_IDS.forEach(id => MAP.getLayer(id) && MAP.setLayoutProperty(id, 'visibility', D.fond === 'plan' ? 'visible' : 'none'));
   MAP.setLayoutProperty('ortho', 'visibility', D.fond === 'ortho' ? 'visible' : 'none');
   MAP.setLayoutProperty('cadastre', 'visibility', D.cadastre ? 'visible' : 'none');
@@ -5378,7 +5435,7 @@ function majCarte(){
     bd.innerHTML = `${PLACER ? 'Cliquez sur la carte pour placer' : 'Pas encore placé :'} « ${esc(S.nom)} »${PLACER ? '' : ' <button type="button" id="bBandeau">Placer</button>'}`;
     const b = $('bBandeau'); if (b) b.onclick = () => { PLACER = true; render(); };
   } else bd.hidden = true;
-  if (!MAP || !MAP.isStyleLoaded() || !MAP.getSource('pdr')) return;
+  if (!CARTE_PRETE) return;
   MAP.getSource('pdr').setData(collection());
   MAP.getCanvas().style.cursor = PLACER ? 'crosshair' : '';
   changerFond();
@@ -5441,7 +5498,7 @@ function majMarqueurs(){
 let DRAG_CARTE = false;
 const posRot = () => versLngLat(S, S.L / 2, S.P + S.cl.ep + S.cl.deb + 90);
 function majCarteLeger(aussiRot){
-  if (!MAP || !MAP.getSource('pdr')) return;
+  if (!CARTE_PRETE) return;
   DERNIER = {cl: claustra(), Q: null};
   MAP.getSource('pdr').setData(collection());
   if (!aussiRot && MK.rot) MK.rot.setLngLat(posRot());
@@ -5853,8 +5910,9 @@ async function exporterPDF(){
     pages.push(N => {
       let g = cadrePage(`${titreDos} – synthèse des PDR`, `${D.pdrs.length} PDR`, 1, N);
       g += blocCarte(capVue, 10, 22, 160, 172, places.map(p => p.nom));
-      const rows = [['PDR', 'Dalle (m)', 'Béton', 'Poteaux', 'Lames']].concat(lignes.map(({p, Q}) => [p.nom, `${fr(p.L/100)} × ${fr(p.P/100)}`, `${fr(Q.volC,1)} m³`, Q.cl ? Q.cl.nP : '–', Q.cl ? Q.cl.totalCmd : '–']));
+      const rows = [['PDR', 'Dalle (m)', 'Béton', 'Poteaux', 'Lames']].concat(lignes.map(({p, Q}) => [p.nom, `${fr(p.L/100)} × ${fr(p.P/100)}`, `${fr(Q.volC,1)} m³`, Q.cl ? Q.cl.nP : '–', Q.cl ? Q.cl.total : '–']));
       rows.push({fort: true, c: ['Total', `${fr(T.surf)} m²`, `${fr(T.beton,1)} m³`, T.poteaux, T.lames]});
+      rows.push(['À commander (marge bois)', '', '', T.poteauxCmd, T.lamesCmd]);
       const t1 = tableSVG(177, 24, [38, 24, 15, 18, 15], rows, 3.1); g += t1.g;
       let y = 24 + t1.h + 8;
       g += `<text x="177" y="${y}" font-size="4.2" font-weight="bold" fill="#B91E27">Poteaux par longueur (tous PDR)</text>`;
@@ -5895,7 +5953,7 @@ async function exporterPDF(){
             .concat([{fort: true, c: ['Total poteaux', k.nP]}]);
           g += tableSVG(105, 146, [42, 14], r2, 3).g;
           const r3 = [['Claustra', '']].concat(COTES.map(c => [LIB[c], libCote(p, c)]))
-            .concat([['Lames ' + (p.cl.orient === 'vertical' ? 'verticales' : 'horizontales'), `${k.total} (+${fr(p.margeBois,0)} % = ${k.totalCmd})`],
+            .concat([['Lames ' + (p.cl.orient === 'vertical' ? 'verticales' : 'horizontales'), `${k.total} (à commander : ${k.totalCmd})`],
               [p.cl.orient === 'vertical' ? 'Lisses' : 'Montants', `${fr(k.lisses)} ml, ${k.barresLis} barres de ${fr(MARCHE.lisBarre/100)} m${p.cl.lisQ ? ', quinconce' : ''}`], ].concat(p.cl.couvertine ? [['Couvertines', `${fr(k.couv)} ml`]] : []));
           g += tableSVG(167, 146, [34, 86], r3, 3).g;
         }
@@ -6068,13 +6126,8 @@ const plafond = (v, pas) => Math.ceil(v / pas - 1e-9) * pas;
 const arr2 = v => Math.round(v * 100) / 100;
 function construireClasseur(){
   const {lignes: L1, T} = totauxDossier(), lignes = [], date = new Date().toLocaleDateString('fr-FR');
-  const tot = {volT: 0, volC: 0, cf: 0, cfCmd: 0, treillis: 0, coff: 0, lisses: 0, couv: 0, nP: 0, travees: 0, lLong: {}, pLong: {}};
-  let m = 1, c0 = null;
-  L1.forEach(({p, Q}) => {
-    tot.volT += Q.volT; tot.volC += Q.volC; tot.cf += Q.cfVol; tot.cfCmd += Q.cfCmd; tot.treillis += Q.treillis; tot.coff += Q.coffLin;
-    if (Q.cl){ tot.lisses += Q.cl.lisses; tot.barresLis = (tot.barresLis || 0) + Q.cl.barresLis; tot.platines = (tot.platines || 0) + Q.cl.platines; if (p.cl.couvertine) tot.couv += Q.cl.couv; tot.nP += Q.cl.nP; tot.travees += Q.cl.travees; m = Q.cl.m; c0 = c0 || p.cl;
-      Q.cl.parLong.forEach(x => tot.lLong[x.l] = (tot.lLong[x.l] || 0) + x.n); Q.cl.pLong.forEach(x => tot.pLong[x.l] = (tot.pLong[x.l] || 0) + x.n); }
-  });
+  const tot = {volT: 0, volC: 0, cf: 0, cfCmd: 0, treillis: 0, coff: 0}, C = T.cmd;
+  L1.forEach(({Q}) => { tot.volT += Q.volT; tot.volC += Q.volC; tot.cf += Q.cfVol; tot.cfCmd += Q.cfCmd; tot.treillis += Q.treillis; tot.coff += Q.coffLin; });
   lignes.push([{v: `Détail quantitatif estimatif – points de regroupement${D.nom ? ' – ' + D.nom : ''}`, s: 1}, {s:1},{s:1},{s:1},{s:1},{s:1},{s:1},{s:1}]);
   lignes.push([{v: 'PDR', s: 9}, D.pdrs.map(p => p.nom).join(', '), null, {v: 'Surface totale', s: 9}, `${fr(T.surf)} m²`, null, {v: 'Date', s: 9}, date]);
   lignes.push([]);
@@ -6091,28 +6144,27 @@ function construireClasseur(){
   if (tot.cf > 0) poste('1.2', 'Tout-venant – couche de forme', 'm³', arr2(tot.cf), arr2(tot.cfCmd), 'Sous les dalles');
   if (tot.treillis) poste('1.3', 'Treillis soudé ST25 – panneaux 2,4 × 6 m', 'u', tot.treillis, tot.treillis, '1 panneau = 14,4 m²', 0);
   poste('1.4', 'Planches de coffrage', 'ml', arr2(tot.coff), plafond(tot.coff, 0.5), 'Hauteur = épaisseur de dalle');
-  if (c0){
-    const sec = `${fr(c0.sec,1)} × ${fr(c0.sec,1)} cm`;
+  if (C.poteaux.size){
+    const dim = (a, b) => `${fr(a,1)} × ${fr(b,1)} cm`, parLong = map => [...map.values()].sort((a, b) => b.l - a.l);
+    const div = k => C.divers.get(k), borne = (g, pas) => plafond(+g.cmd.toFixed(6), pas);
+    // Une ligne par groupe ; numérotée base.1, base.2… seulement s'il y en a plusieurs
+    const groupes = (base, map, fn) => [...map.values()].forEach((g, i) => fn(map.size > 1 ? `${base}.${i + 1}` : base, g));
     lot('Lot 2 – Claustra bois');
-    Object.entries(tot.lLong).map(([l, n]) => [+l, n]).sort((a, b) => b[0] - a[0]).forEach(([l, n], i) =>
-      poste(`2.1.${i + 1}`, `Lames pin traité cl. 4 – ${fr(c0.lameL,1)} × ${fr(c0.lameEp,1)} cm, longueur ${fr(l,0)} cm`, 'u', n, Math.ceil(n * m - 1e-9), '', 0));
-    poste('2.2', `Lisses / montants pin cl. 4 – ${fr(c0.lisEp,1)} × ${fr(c0.lisL,1)} cm`, 'ml', arr2(tot.lisses), plafond(tot.lisses * m, 0.5), `${tot.travees} travées, soit ${tot.barresLis} barres de ${fr(MARCHE.lisBarre/100)} m`);
-    Object.entries(tot.pLong).map(([l, n]) => [+l, n]).sort((a, b) => b[0] - a[0]).forEach(([l, n], i) =>
-      poste(`2.3.${i + 1}`, `Poteaux pin traité cl. 4 – ${sec}, L = ${fr(l,0)} cm`, 'u', n, Math.ceil(n * m - 1e-9), c0.pose === 'dalle' ? 'posés sur platine' : `dont ${ANCRAGE} cm d'ancrage`, 0));
-    poste('2.4', `Chapeaux de poteau galvanisés ${sec}`, 'u', tot.nP, Math.ceil(tot.nP * m - 1e-9), '1 par poteau', 0);
+    parLong(C.lames).forEach((g, i) => poste(`2.1.${i + 1}`, `Lames pin traité cl. 4 – ${dim(g.L, g.ep)}, longueur ${fr(g.l,0)} cm`, 'u', g.n, haut(g.cmd), '', 0));
+    groupes('2.2', C.lisses, (ref, g) => poste(ref, `Lisses / montants pin cl. 4 – ${dim(g.ep, g.L)}`, 'ml', arr2(g.n), borne(g, 0.5), `${g.travees} travées, soit ${g.barres} barres de ${fr(MARCHE.lisBarre/100)} m`));
+    parLong(C.poteaux).forEach((g, i) => poste(`2.3.${i + 1}`, `Poteaux pin traité cl. 4 – ${dim(g.sec, g.sec)}, L = ${fr(g.l,0)} cm`, 'u', g.n, haut(g.cmd), g.dalle ? 'posés sur platine' : `dont ${ANCRAGE} cm d'ancrage`, 0));
+    groupes('2.4', C.chapeaux, (ref, g) => poste(ref, `Chapeaux de poteau galvanisés ${dim(g.sec, g.sec)}`, 'u', g.n, haut(g.cmd), '1 par poteau', 0));
     lot('Lot 3 – Quincaillerie');
-    const nL = Object.values(tot.lLong).reduce((a, b) => a + b, 0);
-    poste('3.1', 'Vis inox 6 × 40 – fixation des lames', 'u', nL * 2, plafond(nL * 2 * m, 100), '2 par lame', 0);
-    poste('3.2', 'Vis inox 6 × 80 – fixation poteaux et platines', 'u', tot.nP * 4, plafond(tot.nP * 4 * m, 10), '4 par poteau', 0);
-    poste('3.3', 'Équerres galvanisées renforcées', 'u', tot.nP * 2, plafond(tot.nP * 2 * m, 5), '2 par poteau', 0);
-    if (c0.pose === 'dalle'){
-      poste('3.4', `Platines à visser galvanisées ${fr(c0.plat,1)} × ${fr(c0.plat,1)} cm (poteau ${sec})`, 'u', tot.nP, Math.ceil(tot.nP * m - 1e-9), `1 par poteau, à ${fr(c0.recul,1)} cm du bord de dalle`, 0);
-      poste('3.5', 'Goujons d\'ancrage béton M10', 'u', tot.nP * 4, Math.ceil(tot.nP * 4 * m - 1e-9), '4 par platine', 0);
-    } else {
-      poste('3.4', `Platines d'ancrage galvanisées ${sec}`, 'u', tot.nP, Math.ceil(tot.nP * m - 1e-9), '1 par poteau', 0);
-      poste('3.5', 'Chevilles chimiques + tiges filetées M12 × 300', 'u', tot.nP * 2, Math.ceil(tot.nP * 2 * m - 1e-9), '2 par poteau', 0);
-    }
-    if (tot.couv > 0) poste('3.6', 'Couvertines alu laqué – sommet du claustra', 'ml', arr2(tot.couv), plafond(tot.couv * m, 0.5), 'Hors ouvertures');
+    let n3 = 0; const ref3 = () => `3.${++n3}`;
+    if (div('visL')) poste(ref3(), 'Vis inox 6 × 40 – fixation des lames', 'u', div('visL').n, borne(div('visL'), 100), '2 par lame à chaque appui (lisse, montant ou poteau)', 0);
+    poste(ref3(), 'Vis inox 6 × 80 – fixation poteaux et platines', 'u', div('visP').n, borne(div('visP'), 10), '4 par poteau', 0);
+    poste(ref3(), 'Équerres galvanisées renforcées', 'u', div('equerres').n, borne(div('equerres'), 5), '2 par poteau', 0);
+    [...C.platines.values()].forEach(g => g.dalle
+      ? poste(ref3(), `Platines à visser galvanisées ${dim(g.plat, g.plat)} (poteau ${dim(g.sec, g.sec)})`, 'u', g.n, haut(g.cmd), `1 par poteau, à ${fr(g.recul,1)} cm du bord de dalle`, 0)
+      : poste(ref3(), `Platines d'ancrage galvanisées ${dim(g.sec, g.sec)}`, 'u', g.n, haut(g.cmd), '1 par poteau', 0));
+    if (div('goujons')) poste(ref3(), 'Goujons d\'ancrage béton M10', 'u', div('goujons').n, haut(div('goujons').cmd), '4 par platine', 0);
+    if (div('chevilles')) poste(ref3(), 'Chevilles chimiques + tiges filetées M12 × 300', 'u', div('chevilles').n, haut(div('chevilles').cmd), '2 par poteau scellé', 0);
+    if (div('couv')) poste(ref3(), 'Couvertines alu laqué – sommet du claustra', 'ml', arr2(div('couv').n), borne(div('couv'), 0.5), 'Hors ouvertures');
   }
   const fin = lignes.length;
   lignes.push([null, null, null, null, null, {v: 'Total HT', s: 10}, {f: `SUM(G${debut}:G${fin})`, s: 11}]);
