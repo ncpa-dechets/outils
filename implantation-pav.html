@@ -801,6 +801,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .maplegend{background:#fff;padding:8px 10px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:12px;line-height:1.7;}
   .maplegend .it{display:flex;align-items:center;gap:6px;}
   .maplegend .sw{width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.2);}
+  .reseaux{background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:12.5px;width:250px;max-width:calc(100vw - 80px);}
+  .reseaux>button{width:100%;border:0;background:none;padding:8px 10px;font:inherit;font-weight:700;color:var(--encre);text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:8px;}
+  .reseaux .corps{padding:0 10px 9px;overflow:auto;} .reseaux.plie .corps{display:none;}
+  .reseaux label{display:grid;grid-template-columns:16px 20px 1fr;gap:7px;align-items:start;padding:3px 0;cursor:pointer;line-height:1.25;}
+  .reseaux input{margin:1px 0 0;accent-color:var(--rouge);cursor:pointer;}
+  .reseaux .tr{border-top:4px solid;margin-top:6px;}
+  .reseaux small{display:block;color:var(--gris);font-size:11px;} .reseaux .pb{color:var(--rouge);font-weight:700;}
+  .reseaux p{margin:7px 0 0;padding-top:7px;border-top:1px solid var(--liseré);font-size:11px;line-height:1.35;color:var(--gris);}
+  .reseaux a{color:var(--rouge);}
   .handle-ico{width:16px;height:16px;background:transparent;cursor:move;}
   .dimlabel{background:rgba(255,255,255,.92);border:1px solid var(--rouge);color:var(--rouge-fonce);font-weight:700;font-size:12px;padding:1px 6px;border-radius:4px;white-space:nowrap;box-shadow:none;}
   .dimlabel::before{display:none;}
@@ -1617,7 +1626,7 @@ function legendePlan(m){
   return l;
 }
 
-const pastille=q=>`<div class="it"><span class="sw" style="background:${q.f}${q.b?`;border:${q.e}px ${q.d?'dashed':'solid'} ${q.b}`:''}"></span>${q.t}</div>`;
+const pastille=q=>q.trait?`<div class="it"><span class="sw" style="height:0;border:0;border-top:4px ${q.d?'dashed':'solid'} ${q.f};border-radius:0"></span>${q.t}</div>`:`<div class="it"><span class="sw" style="background:${q.f}${q.b?`;border:${q.e}px ${q.d?'dashed':'solid'} ${q.b}`:''}"></span>${q.t}</div>`;
 
 function renderDessins(m){ renderPlan(m); if(m.equip==='colonnes') renderCoupes(m); }
 
@@ -1698,7 +1707,7 @@ function legendeSVG(l,y,W){
   l.forEach(q=>{
     const w=22+mesure(q.t,13);
     if(x>x0&&x+w>x0+W){x=x0;y+=22;}
-    s+=rect(x,y-7,14,14,q.f,q.b||'#bbb',q.e||1,3,q.d?'stroke-dasharray="3 2"':'')+texte(x+22,y,ech(q.t),{fs:13,a:'start'});
+    s+=(q.trait?ligne(x,y,x+15,y,q.f,4,q.d?'stroke-dasharray="4 2.5"':''):rect(x,y-7,14,14,q.f,q.b||'#bbb',q.e||1,3,q.d?'stroke-dasharray="3 2"':''))+texte(x+22,y,ech(q.t),{fs:13,a:'start'});
     x+=w+16;
   });
   return {s,bas:y+9};
@@ -1784,6 +1793,7 @@ function ensureMap(){
   legendCtl=L.control({position:'bottomright'});
   legendCtl.onAdd=function(){this._div=L.DomUtil.create('div','maplegend');return this._div;};
   legendCtl.addTo(map);
+  poserReseaux();
 }
 function setBase(k){
   if(!bases[k]) return;
@@ -1819,7 +1829,8 @@ function legendeCarte(m){
   const isCol=m.equip==='colonnes';
   return (state.chantier?[{t:'Zone de chantier',f:'#fff',b:'#23231f',e:1.5,d:true}]:[])
     .concat({t:isCol?'Fouille (blindage)':'Emprise au sol',f:'#dfe2d3',b:isCol?'#23231f':'#B91E27',e:2},
-      isCol?[...new Set(state.flux)].map(k=>({t:FLUX[k].label,f:FLUX[k].color})):[{t:'Cabane à cartons',f:CARTON},{t:'Côté porte',f:'#B91E27'}]);
+      isCol?[...new Set(state.flux)].map(k=>({t:FLUX[k].label,f:FLUX[k].color})):[{t:'Cabane à cartons',f:CARTON},{t:'Côté porte',f:'#B91E27'}],
+      reseauxActifs().map(q=>({t:q.nom,f:q.c,d:!!q.tirets,trait:true})));
 }
 
 function renderMap(){
@@ -1832,7 +1843,9 @@ function renderMap(){
     const g=L.polygon(q.pts,{...o,dashArray:q.tirets,fillColor:q.f,fillOpacity:q.fo}).addTo(group);
     if(q.bulle) g.bindTooltip(q.bulle,q.suivi?{sticky:true}:{direction:'top'});
   });
-  legendCtl._div.innerHTML=legendeCarte(m).map(pastille).join('');
+  // panneau Réseaux ouvert : il tient lieu de légende pour les tracés
+  legendCtl._div.innerHTML=legendeCarte(m).filter(q=>!q.trait||document.querySelector('.reseaux.plie')).map(pastille).join('');
+  distancesReseaux(m);
 
   if($('cotes').checked){
     const off=0.9+(state.chantier?state.chantierM:0);
@@ -1847,6 +1860,117 @@ function renderMap(){
     L.polygon(e,{color:'#000',weight:1.5,dashArray:'5 4',fill:false,interactive:false}).addTo(etalonLayer);
     L.marker(e[3],{opacity:0,interactive:false}).bindTooltip('10 × 10 m',{permanent:true,direction:'top'}).addTo(etalonLayer);
   }
+}
+
+/* ═══ Réseaux (électricité, assainissement, gaz) ═══
+   Les tracés ne sont PAS copiés ici : chaque couche est lue en ligne, au premier cochage, dans le dépôt du
+   visualiseur de réseaux. Une mise à jour des fichiers là-bas se répercute donc d'elle-même.
+   Seuls les libellés, couleurs et dates sont repris de LAYERS (index.html du visualiseur) : à y tenir à jour. */
+const RESEAUX_URL='https://ncpa-dechets.github.io/visualiseur-reseaux/';
+const RESEAUX=[
+  {f:'electricite_bt_souterrain',nom:'BT souterrain (Enedis)',c:'#FF8C00',maj:null,infos:[['Tension','tension']]},
+  {f:'electricite_mt_souterrain',nom:'HTA souterrain (Enedis)',c:'#E63946',maj:'12/09/2025',infos:[['Tension','tension']]},
+  {f:'electricite_ht_aerien',nom:'HTA aérien (Enedis)',c:'#9D4EDD',tirets:'6 5',maj:'12/09/2025',aerien:true,infos:[['Tension','tension']]},
+  {f:'reseau_distribution_gaz_ncpa',nom:'Gaz, distribution (GRDF)',c:'#FFC72C',maj:'07/03/2023',infos:[['Pression','niveau_de_']]},
+  {f:'reseau_transport_gaz_ncpa',nom:'Gaz, transport (GRTgaz)',c:'#0072CE',maj:null,infos:[]},
+  {f:'reseau_saur',nom:'Assainissement SAUR',c:'#6A4C2B',maj:null,infos:[['Réseau','RESEAU'],['Écoulement','ECOULEMT'],['Matériau','MATERIAU'],['Ø (mm)','DIAM_BRCT']]},
+  {f:'reseau_veolia',nom:'Assainissement Veolia',c:'#1B998B',maj:null,infos:[['Type d\u2019eau','type_eau'],['Matériau','materiau']]}
+];
+const RAYON=50;                                              // m : au-delà, un réseau n'est plus signalé
+const reseauxActifs=()=>RESEAUX.filter(q=>q.actif&&q.objets);
+function chargerReseau(q){
+  return q.promesse=q.promesse||fetch(`${RESEAUX_URL}data/${q.f}.geojson`).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(g=>{
+    q.objets=g.features.filter(o=>o.geometry).map(o=>{
+      const l=o.geometry.type==='LineString'?[o.geometry.coordinates]:o.geometry.coordinates, b=[Infinity,Infinity,-Infinity,-Infinity];
+      l.forEach(a=>a.forEach(([x,y])=>{b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);}));
+      return {l,b,p:o.properties||{}};
+    });
+    q.couche=L.geoJSON(g,{pane:'reseauxPane',renderer:rendu,interactive:false,style:{color:q.c,weight:3,opacity:.95,dashArray:q.tirets||null}});
+  }).catch(e=>{q.promesse=null;throw e;});
+}
+async function basculerReseau(q,oui){
+  q.actif=oui; q.cb.checked=oui; q.erreur=false;
+  if(oui&&!q.objets){
+    q.info.className=''; q.info.textContent='chargement…';
+    try{await chargerReseau(q);}catch(e){console.error(q.nom,e);q.actif=false;q.cb.checked=false;q.erreur=true;}
+  }
+  if(q.couche){if(q.actif)q.couche.addTo(map);else map.removeLayer(q.couche);}
+  renderMap();
+}
+// distance (m) entre le segment et le rectangle |x| ≤ a, |y| ≤ b ; 0 s'ils se touchent
+function distRect(x1,y1,x2,y2,a,b){
+  const dx=x2-x1, dy=y2-y1; let t0=0,t1=1;
+  const coupe=[[-dx,x1+a],[dx,a-x1],[-dy,y1+b],[dy,b-y1]].every(([p,q])=>{
+    if(!p) return q>=0;
+    if(p<0) t0=Math.max(t0,q/p); else t1=Math.min(t1,q/p);
+    return t0<=t1;
+  });
+  if(coupe) return 0;
+  const l2=dx*dx+dy*dy, pt=(x,y)=>Math.hypot(Math.max(Math.abs(x)-a,0),Math.max(Math.abs(y)-b,0));
+  const coin=(x,y)=>{const t=l2?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/l2)):0;return Math.hypot(x-x1-t*dx,y-y1-t*dy);};
+  return Math.min(pt(x1,y1),pt(x2,y2),coin(a,b),coin(-a,b),coin(a,-b),coin(-a,-b));
+}
+// tracé le plus proche d'un rectangle 2a × 2b (m), centré en c et tourné de rot degrés ; null au-delà de max mètres
+function plusProche(q,c,rot,a,b,max){
+  const my=111320, mx=my*Math.cos(c.lat*Math.PI/180), t=-rot*Math.PI/180, co=Math.cos(t), si=Math.sin(t);
+  const R=max+Math.hypot(a,b), gx=R/mx, gy=R/my; let r=null;
+  q.objets.forEach(o=>{
+    if(o.b[0]>c.lng+gx||o.b[2]<c.lng-gx||o.b[1]>c.lat+gy||o.b[3]<c.lat-gy) return;
+    o.l.forEach(l=>{let p=null;l.forEach(([lng,lat])=>{
+      const x=(lng-c.lng)*mx, y=(lat-c.lat)*my, n=[x*co+y*si,-x*si+y*co];
+      if(p){const d=distRect(p[0],p[1],n[0],n[1],a,b);if(d<=max&&(!r||d<r.d))r={d,o};}
+      p=n;
+    });});
+  });
+  return r;
+}
+function distancesReseaux(m){
+  let touche=0; const ou=m.equip==='colonnes'?'la fouille':'l\u2019emprise';
+  RESEAUX.forEach(q=>{
+    let t=q.maj?`données du ${q.maj}`:'date des données inconnue', pb=false;
+    if(q.erreur){t='non chargé : recocher pour réessayer';pb=true;}
+    else if(q.actif&&!q.objets) return;
+    else if(q.actif){
+      const r=plusProche(q,state.center,state.rot,m.L/200,m.W/200,RAYON);
+      if(!r) t=`aucun tracé à moins de ${RAYON} m`;
+      else if(!r.d){t=(q.aerien?'passe au-dessus de ':'traverse ')+ou;pb=true;touche++;}
+      else {t=`${r.d<1?'à moins de 1':'à environ '+Math.round(r.d)} m de ${ou}`;pb=r.d<1;}
+    }
+    q.info.textContent=t; q.info.className=pb?'pb':'';
+  });
+  const e=$('resEtat'), n=RESEAUX.filter(q=>q.actif).length;
+  e.textContent=touche?`⚠ ${touche} sur ${ou}`:n?`${n} affiché${n>1?'s':''}`:''; e.className=touche?'pb':'';
+  $('resTous').checked=n===RESEAUX.length;
+}
+let rendu=null;
+function poserReseaux(){
+  const p=map.createPane('reseauxPane'); p.style.zIndex=450; p.style.pointerEvents='none';   // au-dessus des colonnes, sans capter la souris
+  rendu=L.canvas({pane:'reseauxPane',padding:.2});
+  const ctl=L.control({position:'topright'});
+  ctl.onAdd=()=>{
+    const d=L.DomUtil.create('div','reseaux'+(map.getSize().x<700?' plie':'')); L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+    d.innerHTML=`<button type="button" aria-expanded="${!d.classList.contains('plie')}"><span>Réseaux</span><span id="resEtat"></span></button><div class="corps">
+      <label><input type="checkbox" id="resTous"><span></span><span>Tous les réseaux</span></label>
+      ${RESEAUX.map((q,i)=>`<label><input type="checkbox" data-res="${i}"><span class="tr" style="border-color:${q.c};border-top-style:${q.tirets?'dashed':'solid'}"></span><span>${q.nom}<small></small></span></label>`).join('')}
+      <p><b>Tracés indicatifs</b> : ils ne remplacent ni la DT-DICT ni les plans des exploitants. Eau potable, télécoms et BT aérien n'y figurent pas. Cliquez sur un tracé pour sa fiche. <a href="${RESEAUX_URL}" target="_blank" rel="noopener">Ouvrir le visualiseur</a></p></div>`;
+    d.firstChild.onclick=()=>{d.firstChild.setAttribute('aria-expanded',!d.classList.toggle('plie'));renderMap();};
+    d.querySelectorAll('[data-res]').forEach(cb=>{const q=RESEAUX[cb.dataset.res];q.cb=cb;q.info=cb.parentElement.querySelector('small');cb.onchange=()=>basculerReseau(q,cb.checked);});
+    d.querySelector('#resTous').onchange=e=>RESEAUX.forEach(q=>{if(!!q.actif!==e.target.checked)basculerReseau(q,e.target.checked);});
+    // le visualiseur s'ouvre au même endroit
+    d.querySelector('a').onclick=e=>{const c=map.getCenter();e.currentTarget.href=`${RESEAUX_URL}#${Math.min(19,map.getZoom())}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`;};
+    return d;
+  };
+  ctl.addTo(map);
+  const haut=()=>{ctl.getContainer().querySelector('.corps').style.maxHeight=Math.max(110,map.getSize().y-230)+'px';};   // laisse la place à la légende
+  haut(); map.on('resize',haut);
+  // fiche du tracé cliqué (8 px de tolérance)
+  map.on('click',e=>{
+    const tol=8*40075016.7*Math.cos(e.latlng.lat*Math.PI/180)/(256*Math.pow(2,map.getZoom()));
+    const v=reseauxActifs().map(q=>({q,r:plusProche(q,e.latlng,0,0,0,tol)})).filter(x=>x.r).sort((x,y)=>x.r.d-y.r.d)[0];
+    if(!v) return;
+    const val=x=>x===null||x===undefined||['','0','#ND#'].includes(String(x))?'non renseigné':ech(String(x));
+    L.popup().setLatLng(e.latlng).setContent(`<b style="color:var(--rouge)">${v.q.nom}</b><br>${v.q.infos.map(([n,k])=>`${n} : ${val(v.r.o.p[k])}<br>`).join('')}<small>${v.q.maj?`Données du ${v.q.maj}`:'Date des données inconnue'}</small>`).openOn(map);
+  });
 }
 
 /* ═══ Export du plan d'implantation en image ═══
@@ -1880,6 +2004,7 @@ async function imageCarte(){
   if(Math.max(...vus.map(p=>p[0]))<0||Math.min(...vus.map(p=>p[0]))>W||Math.max(...vus.map(p=>p[1]))<0||Math.min(...vus.map(p=>p[1]))>H)
     throw souci('Implantation hors du cadre');
 
+  await Promise.all(RESEAUX.filter(q=>q.actif).map(q=>q.promesse)).catch(()=>{throw souci('Réseaux non chargés');});
   // fond de carte, puis cadastre
   const avecCad=map.hasLayer(cadastre), couches=[];
   const raster=async(couche,sup,opacite)=>{
@@ -1904,14 +2029,23 @@ async function imageCarte(){
 
   // implantation
   const parM=k*Math.pow(2,z)*256/(40075016.7*Math.cos(state.center.lat*Math.PI/180));   // unités image par mètre
-  let g='';
+  let g='', nums='';
   formes.forEach(q=>{
     const p=q.pts.map(P), pts=p.map(a=>a.map(n1).join()).join(' '), tr=`stroke="${q.c}" stroke-width="${q.w}" stroke-linejoin="round" ${q.tirets?`stroke-dasharray="${q.tirets}"`:''}`;
     if(q.trait){g+=`<polyline points="${pts}" fill="none" ${tr}/>`;return;}
     g+=`<polygon points="${pts}" fill="${q.f}" fill-opacity="${q.fo}" ${tr}/>`;
     const cote=Math.min(Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]));
-    if(q.num&&cote>=13) g+=texte(n1((p[0][0]+p[2][0])/2),n1((p[0][1]+p[2][1])/2),q.num,{fs:n1(Math.min(18,cote*.6)),fw:700,c:q.cn});
+    if(q.num&&cote>=13) nums+=texte(n1((p[0][0]+p[2][0])/2),n1((p[0][1]+p[2][1])/2),q.num,{fs:n1(Math.min(18,cote*.6)),fw:700,c:q.cn});
   });
+  // réseaux par-dessus l'implantation, liseré blanc pour rester lisibles sur la photo aérienne
+  const so=map.unproject([o.x,o.y+H/k],z), ne=map.unproject([o.x+W/k,o.y],z), actifs=reseauxActifs();
+  actifs.forEach(q=>{
+    const d=q.objets.filter(a=>a.b[0]<=ne.lng&&a.b[2]>=so.lng&&a.b[1]<=ne.lat&&a.b[3]>=so.lat)
+      .flatMap(a=>a.l.map(l=>'M'+l.map(([lng,lat])=>P([lat,lng]).map(n1).join(' ')).join('L'))).join('');
+    if(d) g+=['stroke="#fff" stroke-width="5" stroke-opacity=".75"',`stroke="${q.c}" stroke-width="2.6" ${q.tirets?`stroke-dasharray="${q.tirets}"`:''}`]
+      .map(a=>`<path d="${d}" fill="none" stroke-linejoin="round" ${a}/>`).join('');
+  });
+  g+=nums;
   const boite=(x,y,t)=>{const w=mesure(t,12,700)+12;return rect(n1(x-w/2),n1(y-9),n1(w),18,'#fff','var(--rouge)',1,4,'fill-opacity=".94"')+texte(n1(x),n1(y),t,{fs:12,fw:700,c:'var(--rouge-fonce)'});};
   if($('cotes').checked){
     const a=state.rot*Math.PI/180, ch=state.chantier?state.chantierM:0;
@@ -1934,7 +2068,8 @@ async function imageCarte(){
     +`<g transform="translate(${M},${haut})"><g clip-path="url(#cadre)">${g}</g>${rect(0,0,W,H,'none','#9a9a96',1,0)}</g>`;
   const l=legendeSVG(legendeCarte(m),haut+H+18,W);
   const src={plan:'OpenFreeMap © OpenMapTiles © contributeurs OpenStreetMap',ign:'Plan IGN © IGN / Géoplateforme',sat:'orthophoto © IGN / Géoplateforme'}[currentBase];
-  const n=paragraphe([[`Orientation ${state.rot}° · centre ${state.center.lat.toFixed(5)}, ${state.center.lng.toFixed(5)} (WGS 84). Fond : ${src}${avecCad?' ; cadastre © IGN':''}.`,400]],M,l.bas+5,W,11,'var(--gris)');
+  const n=paragraphe([[`Orientation ${state.rot}° · centre ${state.center.lat.toFixed(5)}, ${state.center.lng.toFixed(5)} (WGS 84). Fond : ${src}${avecCad?' ; cadastre © IGN':''}.`,400],
+    ...(actifs.length?[[' Réseaux : tracés indicatifs et incomplets (ni eau potable, ni télécoms, ni BT aérien), ne remplacent ni la DT-DICT ni les plans des exploitants.',700]]:[])],M,l.bas+5,W,11,'var(--gris)');
   s+=l.s+n.s;
   return {...assembler(s,W,l.bas+5+n.h,E),fond};
 }
