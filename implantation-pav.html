@@ -743,12 +743,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .alert{background:var(--alerte);border-left:4px solid var(--alerte-bord);padding:7px 11px;border-radius:5px;font-size:13px;}
   .alert.ok{background:var(--vert-clair);border-left-color:var(--vert);}
 
-  .drawings{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;max-width:980px;}
-  @media(max-width:1100px){.drawings{grid-template-columns:1fr;}}
+  .drawings{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"plan trav" "long long" "rep rep";gap:16px;max-width:980px;}
+  .drawings.sansCoupe{grid-template-areas:"plan plan";}
+  #planBox{grid-area:plan;} #coupeTBox{grid-area:trav;} #coupeLBox{grid-area:long;} #reperesBox{grid-area:rep;}
+  @media(max-width:1100px){.drawings,.drawings.sansCoupe{grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "long" "trav" "rep";}}
+  .cadre{overflow-x:auto;background:#fff;border:1px solid var(--liseré);border-radius:8px;}
+  .reperes{list-style:none;counter-reset:r;margin:0;padding:0;columns:2;column-gap:28px;font-size:13px;}
+  .reperes li{counter-increment:r;position:relative;padding:2px 0 4px 26px;break-inside:avoid;}
+  .reperes li::before{content:counter(r);position:absolute;left:0;top:2px;width:17px;height:17px;border:1.3px solid var(--rouge);border-radius:50%;color:var(--rouge);font-size:11px;font-weight:700;line-height:15px;text-align:center;}
+  @media(max-width:620px){.reperes{columns:1;}}
+  .coupeNote{font-size:12px;color:var(--gris);margin:6px 0 0;}
   .plan-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;flex-wrap:wrap;gap:8px;}
   .plan-head .t{font-weight:700;font-size:15px;}
   .config-tag{font-size:12px;color:var(--rouge);font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
-  .drawing{width:100%;background:#fff;border:1px dashed var(--liseré);border-radius:8px;display:block;}
+  .drawing{display:block;}
   .legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;font-size:13px;}
   .legend .it{display:flex;align-items:center;gap:7px;}
   .legend .sw{width:15px;height:15px;border-radius:4px;border:1px solid rgba(0,0,0,.2);}
@@ -801,7 +809,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .panel,.tabs,.actions,.back-link,#viewImplantation{display:none!important;}
     .main,.right{display:block;}
     #viewMesures{display:block!important;overflow:visible;padding:0;}
-    .drawings{grid-template-columns:1.6fr 1fr;}
+    .drawings{grid-template-columns:1fr 1fr!important;grid-template-areas:"plan plan" "long long" "trav rep"!important;}
+    .drawings.sansCoupe{grid-template-areas:"plan plan"!important;}
+    body{background:#fff;} .drawings>div,.stat,.notes li{break-inside:avoid;} .notes h3{break-after:avoid;}
+    .cadre{overflow:visible;} .reperes{columns:1;font-size:12px;}
+    .drawing,.legend .sw,.stat{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   }
 </style>
 </head>
@@ -894,17 +906,26 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
       <section id="viewMesures" class="view on">
         <div class="alerts" id="alerts"></div>
-        <div class="drawings">
-          <div>
-            <div class="plan-head"><div class="t">Vue en plan (à l'échelle)</div><div class="config-tag" id="tag">En ligne · 3 colonnes</div></div>
-            <svg id="plan" class="drawing" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="drawings" id="drawings">
+          <div id="planBox">
+            <div class="plan-head"><div class="t">Vue en plan</div><div class="config-tag" id="tag">En ligne · 3 colonnes</div></div>
+            <div class="cadre"><svg id="plan" class="drawing"></svg></div>
+            <div class="legend" id="legend"></div>
           </div>
-          <div id="coupeBox">
-            <div class="plan-head"><div class="t">Coupe type (à l'échelle)</div><div class="config-tag" id="coupeTag">5 m³</div></div>
-            <svg id="coupe" class="drawing" viewBox="0 0 420 460" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="coupeTBox" class="coupeBox">
+            <div class="plan-head"><div class="t">Coupe en travers B–B′</div><div class="config-tag" id="coupeTTag"></div></div>
+            <div class="cadre"><svg id="coupeT" class="drawing"></svg></div>
+          </div>
+          <div id="coupeLBox" class="coupeBox">
+            <div class="plan-head"><div class="t">Coupe en long A–A′</div><div class="config-tag" id="coupeLTag"></div></div>
+            <div class="cadre"><svg id="coupeL" class="drawing"></svg></div>
+          </div>
+          <div id="reperesBox" class="coupeBox">
+            <div class="plan-head"><div class="t">Repères des coupes</div></div>
+            <ol class="reperes" id="reperes"></ol>
+            <p class="coupeNote" id="coupeNote"></p>
           </div>
         </div>
-        <div class="legend" id="legend"></div>
         <div class="stats" id="stats"></div>
         <div class="notes" id="notes"></div>
         <div class="actions">
@@ -1343,7 +1364,8 @@ function applyEquip(){
   document.querySelectorAll('.colOnly').forEach(e=>e.style.display=isCol?'':'none');
   $('advColonnes').style.display = isCol ? '' : 'none';
   $('advCabanes').style.display  = isCol ? 'none' : '';
-  $('coupeBox').style.display    = isCol ? '' : 'none';
+  document.querySelectorAll('.coupeBox').forEach(e=>e.style.display=isCol?'':'none');
+  $('drawings').classList.toggle('sansCoupe',!isCol);
   $('srcline').style.visibility  = isCol ? 'visible' : 'hidden';
   if(isCol) buildFlux();
   renderAll();
@@ -1366,109 +1388,227 @@ function alerts(m){
 
 /* ═══ Dessin SVG ═══ */
 function rect(x,y,w,h,fill,stroke,sw,rx,extra=''){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" rx="${rx}" ${extra}/>`;}
-function dimH(x1,x2,y,l,fs=13){return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--cote)"/><line x1="${x1}" y1="${y-4}" x2="${x1}" y2="${y+4}" stroke="var(--cote)"/><line x1="${x2}" y1="${y-4}" x2="${x2}" y2="${y+4}" stroke="var(--cote)"/><text x="${(x1+x2)/2}" y="${y-6}" font-size="${fs}" font-weight="600" fill="var(--cote)" text-anchor="middle">${l}</text>`;}
-function dimV(x,y1,y2,l,fs=13,left=false){const tx=left?x-6:x+6;return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--cote)"/><line x1="${x-4}" y1="${y1}" x2="${x+4}" y2="${y1}" stroke="var(--cote)"/><line x1="${x-4}" y1="${y2}" x2="${x+4}" y2="${y2}" stroke="var(--cote)"/><text x="${tx}" y="${(y1+y2)/2}" font-size="${fs}" font-weight="600" fill="var(--cote)" text-anchor="middle" transform="rotate(${left?-90:90} ${tx} ${(y1+y2)/2})">${l}</text>`;}
+/* Les dessins sont tracés à la largeur réelle de leur cadre (1 unité SVG = 1 px) : les textes gardent
+   la même taille quel que soit l'écran. À l'impression, largeurs fixes d'une page A4 portrait. */
+const LARG_IMPR={plan:700, coupeL:700, coupeT:342};
+let impression=false;
+const cm1=v=>fr(v, Math.abs(v-Math.round(v))<0.05?0:1);      // cote en cm, décimale seulement si utile
+function largeur(id,min=0){
+  const w=impression?LARG_IMPR[id]:Math.floor($(id).parentElement.clientWidth)||600;
+  return Math.max(w,min);
+}
+function poser(id,W,H,s){
+  const e=$(id); e.setAttribute('viewBox',`0 0 ${W} ${H}`); e.innerHTML=s;
+  e.style.width=impression?'100%':W+'px';
+}
+function ligne(x1,y1,x2,y2,c='var(--cote)',w=1,extra=''){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;}
+function texte(x,y,t,o={}){return `<text x="${x}" y="${y}" font-size="${o.fs||12}" font-weight="${o.fw||400}" fill="${o.c||'var(--encre)'}" text-anchor="${o.a||'middle'}" dominant-baseline="central">${t}</text>`;}
+const barre=(x,y)=>ligne(x-3.5,y+3.5,x+3.5,y-3.5,'var(--cote)',1.4);
+// chaîne de cotes horizontale / verticale : pts = positions en px, labs = libellés des intervalles
+function chaineH(pts,y,labs,o={}){
+  return ligne(pts[0],y,pts[pts.length-1],y)+pts.map(x=>barre(x,y)).join('')
+    +labs.map((l,i)=>l?texte((pts[i]+pts[i+1])/2,y+(o.dessous?10:-9),l,{fs:o.fs||11,fw:o.fw||400,c:'var(--cote)'}):'').join('');
+}
+function chaineV(x,pts,labs,o={}){
+  return ligne(x,pts[0],x,pts[pts.length-1])+pts.map(y=>barre(x,y)).join('')
+    +labs.map((l,i)=>l?texte(x+(o.gauche?-8:8),(pts[i]+pts[i+1])/2,l,{fs:o.fs||11,fw:o.fw||400,c:'var(--cote)',a:o.gauche?'end':'start'}):'').join('');
+}
+// échelle graphique, coin bas gauche
+function echelle(x,y,sc){
+  const pas=[25,50,100,200,500].find(v=>v*sc>=42)||1000, d=pas*sc, m=v=>fr(v/100,v%100?(v%50?2:1):0);
+  return rect(x,y,d,5,'var(--encre)','var(--encre)',1,0)+rect(x+d,y,d,5,'#fff','var(--encre)',1,0)
+    +texte(x,y-8,'0',{fs:10.5})+texte(x+d,y-8,m(pas),{fs:10.5})+texte(x+2*d,y-8,`${m(2*pas)} m`,{fs:10.5});
+}
+// repère numéroté, avec trait de rappel facultatif vers (tx,ty)
+function repere(n,x,y,tx,ty){
+  return (tx===undefined?'':ligne(x,y,tx,ty,'var(--rouge)',1)+`<circle cx="${tx}" cy="${ty}" r="2.2" fill="var(--rouge)"/>`)
+    +`<circle cx="${x}" cy="${y}" r="8.5" fill="#fff" stroke="var(--rouge)" stroke-width="1.3"/>`+texte(x,y+.5,n,{fs:11,fw:700,c:'var(--rouge)'});
+}
+
+/* Plans de coupe : la rangée la plus remplie (A–A′) et la ligne qui traverse le plus de colonnes (B–B′) */
+function plansDeCoupe(m){
+  const P=positions(m);
+  const note=t=>t.length*100+Math.max(...t.map(p=>state.vol[p.k]));
+  let L=null,T=null;
+  P.forEach(p=>{
+    const y=p.y+p.h/2, tl=P.filter(q=>q.y===p.y);
+    if(!L||note(tl)>note(L.cols)) L={y,cols:tl};
+  });
+  [.5,.25,.75].forEach(f=>P.forEach(p=>{
+    const x=p.x+p.w*f, tt=P.filter(q=>q.x<x&&x<q.x+q.w);
+    if(!T||note(tt)>note(T.cols)) T={x,cols:tt};
+  }));
+  return {long:{pos:L.y, total:m.L, cols:L.cols.map(p=>({k:p.k,a:p.x,b:p.x+p.w}))},
+          trav:{pos:T.x, total:m.W, cols:T.cols.map(p=>({k:p.k,a:p.y,b:p.y+p.h}))}};
+}
 
 function renderPlan(m){
-  const isCol=m.equip==='colonnes';
+  const isCol=m.equip==='colonnes', P=positions(m);
   const pad=state.chantier? state.chantierM*100 : 0;          // cm
   const totL=m.L+2*pad, totW=m.W+2*pad;
-  const padTop=46,padLeft=20,padRight=64, VW=800,VH=460, dW=VW-padLeft-padRight, dH=VH-padTop-24;
-  const scale=Math.min(dW/totL, dH/totW);
-  const ox=padLeft+(dW-totL*scale)/2+pad*scale, oy=padTop+(dH-totW*scale)/2+pad*scale;
-  const X=cm=>ox+cm*scale, Y=cm=>oy+cm*scale;
+  const mk=isCol?24:6;                                        // place des repères de coupe
+  const mG=mk+44, mD=mk+52, mH=mk+30, mB=mk+72;
+  const W=largeur('plan', isCol?Math.min(640,m.c*34+mG+mD):0);
+  const sc=Math.min((W-mG-mD)/totL, (impression?195:330)/totW);
+  const H=Math.ceil(totW*sc+mH+mB);
+  const ox=mG+(W-mG-mD-totL*sc)/2+pad*sc, oy=mH+pad*sc;
+  const X=cm=>ox+cm*sc, Y=cm=>oy+cm*sc;
   let s='';
-  if(state.chantier) s+=rect(X(-pad),Y(-pad),totL*scale,totW*scale,'none','var(--gris)',1.3,6,'stroke-dasharray="6 4"')
-                      + `<text x="${X(-pad)+6}" y="${Y(-pad)+14}" font-size="11" fill="var(--gris)">Zone de chantier (+${fr(state.chantierM)} m)</text>`;
-  s+=rect(X(0),Y(0),m.L*scale,m.W*scale, isCol?'#f3efe6':'var(--vert-clair)', isCol?'var(--encre)':'var(--rouge)', isCol?3:2, 2);
-  positions(m).forEach(p=>{
-    const x=X(p.x), y=Y(p.y), w=p.w*scale, h=p.h*scale;
+  if(state.chantier) s+=rect(X(-pad),Y(-pad),totL*sc,totW*sc,'none','var(--gris)',1.3,4,'stroke-dasharray="6 4"');
+  s+=rect(X(0),Y(0),m.L*sc,m.W*sc, isCol?'#f3efe6':'var(--vert-clair)', isCol?'var(--encre)':'var(--rouge)', isCol?3:2, 1);
+  P.forEach(p=>{
+    const x=X(p.x), y=Y(p.y), w=p.w*sc, h=p.h*sc, cx=x+w/2, cy=y+h/2;
     if(isCol){
-      const f=state.flux[p.k];
+      const f=state.flux[p.k], c=f==='EMB'?'var(--encre)':'#fff';
       if(state.wings){ // ailes : liseré béton de 12 cm tout autour du corps
-        s+=rect(x,y,w,h,'var(--beton-clair)','var(--encre)',0.8,2);
-        const a=12*scale; s+=rect(x+a,y+a,w-2*a,h-2*a,FLUX[f].color,'var(--encre)',1,2);
-      } else s+=rect(x,y,w,h,FLUX[f].color,'var(--encre)',1.2,2);
-      s+=`<text x="${x+w/2}" y="${y+h/2-6}" font-size="${Math.max(11,Math.min(20,w*0.22))}" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width=".4" text-anchor="middle" dominant-baseline="central">${p.k+1}</text>`
-        +`<text x="${x+w/2}" y="${y+h/2+12}" font-size="${Math.max(9,Math.min(13,w*0.14))}" fill="#fff" text-anchor="middle" dominant-baseline="central">${state.vol[p.k]} m³</text>`;
+        const a=12*sc; s+=rect(x,y,w,h,'var(--beton-clair)','var(--encre)',0.8,1)+rect(x+a,y+a,w-2*a,h-2*a,FLUX[f].color,'var(--encre)',1,1);
+      } else s+=rect(x,y,w,h,FLUX[f].color,'var(--encre)',1.2,1);
+      const fs=Math.max(12,Math.min(22,w*0.22)), deux=w>=36;
+      s+=texte(cx,deux?cy-fs*.55:cy,p.k+1,{fs,fw:700,c});
+      if(deux) s+=texte(cx,cy+fs*.6,`${state.vol[p.k]} m³`,{fs:Math.max(11,Math.min(14,w*0.14)),c});
     } else {
-      s+=rect(x,y,w,h,CARTON,'var(--encre)',1.2,3);
-      s+=`<line x1="${x}" y1="${y+h}" x2="${x+w}" y2="${y+h}" stroke="var(--rouge)" stroke-width="3.5"/>`;
-      s+=`<text x="${x+w/2}" y="${y+h/2}" font-size="${Math.max(11,Math.min(20,h*0.3))}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${p.k+1}</text>`;
+      s+=rect(x,y,w,h,CARTON,'var(--encre)',1.2,2)+ligne(x,y+h,x+w,y+h,'var(--rouge)',3.5)
+        +texte(cx,cy,p.k+1,{fs:Math.max(12,Math.min(22,h*0.3)),fw:700,c:'#fff'});
     }
   });
-  s+=dimH(X(0),X(m.L),Y(0)-16-(state.chantier?pad*scale:0),`${m.Lp} cm`);
-  s+=dimV(X(m.L)+16+(state.chantier?pad*scale:0),Y(0),Y(m.W),`${m.Wp} cm`);
-  // cote de détail : marge + espacement sur la 1re rangée
-  const P=positions(m);
-  if(P.length){
-    const p0=P[0], yy=Y(p0.y+p0.h/2), gap=isCol?state.esp:m.e;
-    if(isCol && state.marge>0) s+=`<line x1="${X(0)}" y1="${yy}" x2="${X(p0.x)}" y2="${yy}" stroke="var(--cote)"/><text x="${(X(0)+X(p0.x))/2}" y="${yy-5}" font-size="10" fill="var(--cote)" text-anchor="middle">${Math.round(p0.x)}</text>`;
-    if(P[1] && P[1].y===p0.y){const xa=X(p0.x+p0.w), xb=X(P[1].x);
-      s+=`<line x1="${xa}" y1="${yy}" x2="${xb}" y2="${yy}" stroke="var(--cote)"/><text x="${(xa+xb)/2}" y="${yy-5}" font-size="10" fill="var(--cote)" text-anchor="middle">${gap}</text>`;}
-    s+=`<text x="${X(p0.x+p0.w/2)}" y="${Y(p0.y+p0.h)+12}" font-size="10" fill="var(--cote)" text-anchor="middle">${Math.round(p0.w)}</text>`;
+  // cotes : total en haut et à droite, détail en bas et à gauche
+  const x0=X(-pad), x1=X(m.L+pad), y0=Y(-pad), y1=Y(m.W+pad);
+  const rang=P.filter(p=>p.y===P[0].y), file=[...new Set(P.map(p=>p.y))];
+  const bornes=(l,t)=>[...new Set([0,...l.flat(),t])];
+  const bx=bornes(rang.map(p=>[p.x,p.x+p.w]),m.L), by=bornes(file.map(y=>[y,y+P[0].h]),m.W);
+  const rappel=(a,b,c,d)=>ligne(a,b,c,d,'var(--cote)',.6,'stroke-dasharray="2 3"');
+  const yh=y0-mk-6, xd=x1+mk+6, yb=y1+mk+8, xg=x0-mk-6;
+  s+=rappel(X(0),Y(0),X(0),yb)+rappel(X(0),Y(0),X(0),yh)+rappel(X(m.L),Y(0),X(m.L),yh)+rappel(X(m.L),Y(m.W),X(m.L),yb)
+    +rappel(X(m.L),Y(0),xd,Y(0))+rappel(X(m.L),Y(m.W),xd,Y(m.W))+rappel(X(0),Y(0),xg,Y(0))+rappel(X(0),Y(m.W),xg,Y(m.W));
+  s+=chaineH([X(0),X(m.L)],yh,[m.Lp],{fs:13,fw:700})+chaineV(xd,[Y(0),Y(m.W)],[m.Wp],{fs:13,fw:700});
+  const ecarts=b=>b.slice(1).map((v,i)=>cm1(v-b[i]));
+  if(bx.length>2) s+=chaineH(bx.map(X),yb,ecarts(bx),{dessous:true});
+  if(by.length>2) s+=chaineV(xg,by.map(Y),ecarts(by),{gauche:true});
+  // repères des plans de coupe (la flèche donne le sens du regard)
+  if(isCol){
+    const c=plansDeCoupe(m), ya=Y(c.long.pos), xb=X(c.trav.pos), R='var(--rouge)';
+    const fl=(x,y,dx,dy)=>`<path d="M${x-4*Math.abs(dy)} ${y-4*Math.abs(dx)}L${x+4*Math.abs(dy)} ${y+4*Math.abs(dx)}L${x+7*dx} ${y+7*dy}Z" fill="${R}"/>`;
+    [[x0-18,x0-4,"A"],[x1+4,x1+18,"A′"]].forEach(([a,b,t])=>{s+=ligne(a,ya,b,ya,R,2.2)+fl((a+b)/2,ya-1,0,-1)+texte((a+b)/2,ya+10,t,{fw:700,c:R});});
+    [[y0-18,y0-4,"B"],[y1+4,y1+18,"B′"]].forEach(([a,b,t])=>{s+=ligne(xb,a,xb,b,R,2.2)+fl(xb+1,(a+b)/2,1,0)+texte(xb-9,(a+b)/2,t,{fw:700,c:R});});
   }
-  if(isCol) s+=`<text x="${X(m.L)-4}" y="${Y(m.W)+14}" font-size="11" fill="var(--encre)" text-anchor="end">Trait épais = blindage (bord de fouille)</text>`;
-  $('plan').innerHTML=s;
+  s+=echelle(16,H-14,sc)+texte(W-12,H-12,'Cotes en cm',{fs:10.5,c:'var(--gris)',a:'end'});
+  poser('plan',W,H,s);
 }
 
-function renderCoupe(m){
-  const v=m.vmax, cote=SULO.vol[v].cote/10;              // cm
-  const cw=m.cw, mg=state.marge, sem=SULO.semelle, bl=SULO.blindageDepassMax;
-  const fw=cw+2*mg;                                     // largeur fouille (1 colonne)
-  const terr=55, sous=25;                                // terrain affiché de part et d'autre / sous la semelle
-  const totW=fw+2*terr, totH=bl+cote+sem+sous;
-  const VW=420,VH=460, padL=62,padR=40,padT=30,padB=12;
-  const sc=Math.min((VW-padL-padR)/totW,(VH-padT-padB)/totH);
-  const ox=padL+((VW-padL-padR)-totW*sc)/2+terr*sc, oy=padT+bl*sc;     // origine = bord gauche fouille, niveau sol fini
-  const X=cm=>ox+cm*sc, Y=cm=>oy+cm*sc;
-  let s=`<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#b9b6aa" stroke-width="1.4"/></pattern>
-         <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#a59e86"/></pattern></defs>`;
-  // terrain naturel
-  s+=rect(X(-terr),Y(0),terr*sc,(cote+sem+sous)*sc,'url(#hatch)','none',0,0);
-  s+=rect(X(fw),Y(0),terr*sc,(cote+sem+sous)*sc,'url(#hatch)','none',0,0);
-  s+=rect(X(0),Y(cote+sem),fw*sc,sous*sc,'url(#hatch)','none',0,0);
-  // remblai drainant
-  s+=rect(X(0),Y(0),fw*sc,cote*sc,'url(#dots)','none',0,0);
-  // semelle
-  s+=rect(X(0),Y(cote),fw*sc,sem*sc,'#6d6a60','none',0,0);
-  // cuvelage (avec ailes éventuelles en pied)
-  const cx=mg;
-  if(state.wings){
-    s+=rect(X(cx),Y(cote-30),cw*sc,30*sc,'var(--beton-clair)','var(--encre)',1,0);
-    s+=rect(X(cx+12),Y(-1),(cw-24)*sc,(cote+1)*sc,'var(--beton-clair)','var(--encre)',1.2,0);
-  } else s+=rect(X(cx),Y(-1),cw*sc,(cote+1)*sc,'var(--beton-clair)','var(--encre)',1.2,0);
-  // plateforme débordante (déborde sur le remblai)
-  s+=rect(X(cx-6),Y(-4),(cw+12)*sc,4*sc,'#8a8d92','var(--encre)',.8,0);
-  // blindage (dépasse ≤ 50 cm)
-  s+=`<line x1="${X(0)}" y1="${Y(-bl)}" x2="${X(0)}" y2="${Y(cote+sem)}" stroke="var(--encre)" stroke-width="3"/>`
-    +`<line x1="${X(fw)}" y1="${Y(-bl)}" x2="${X(fw)}" y2="${Y(cote+sem)}" stroke="var(--encre)" stroke-width="3"/>`;
+/* Coupe verticale de la fouille. c = {total, cols:[{k,a,b}]} en cm le long du plan de coupe */
+function renderCoupe(id,m,c){
+  const bl=SULO.blindageDepassMax, sem=SULO.semelle, terr=60, sous=30;   // terr et sous : bandes de terrain, en px
+  const mG=48, mD=50, mH=20, mB=86;
+  const prof=k=>SULO.vol[state.vol[k]].cote/10;                          // sol fini → dessus de semelle
+  const pMax=Math.max(...c.cols.map(q=>prof(q.k)));
+  const fixe=mG+mD+2*terr;
+  const W=largeur(id, Math.ceil(c.total*.3+fixe));                       // sous 0,3 px/cm : défilement horizontal
+  const sc=Math.min((W-fixe)/c.total, (impression?220:390)/(bl+pMax+sem));
+  const H=Math.ceil(mH+(bl+pMax+sem)*sc+sous+mB);
+  const ox=mG+terr+(W-fixe-c.total*sc)/2, oy=mH+bl*sc;
+  const X=cm=>ox+cm*sc, Y=cm=>oy+cm*sc, xf=X(c.total), xt0=ox-terr, xt1=xf+terr;
+  // paliers du fond de fouille : le changement de niveau est placé à mi-distance de deux colonnes
+  const pal=[];
+  c.cols.forEach((q,i)=>{
+    const a=i?(c.cols[i-1].b+q.a)/2:0, b=i<c.cols.length-1?(q.b+c.cols[i+1].a)/2:c.total, p=prof(q.k), d=pal[pal.length-1];
+    if(d&&d.p===p) d.b=b; else pal.push({a,b,p});
+  });
+  const yBas=Y(pMax+sem)+sous, g=pal[0], d=pal[pal.length-1];
+  let s=`<defs><pattern id="${id}-terre" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#b9b6aa" stroke-width="1.4"/></pattern>
+    <pattern id="${id}-drain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#a59e86"/></pattern></defs>`;
+  // terrain en place, puis fouille
+  s+=rect(xt0,Y(0),xt1-xt0,yBas-Y(0),`url(#${id}-terre)`,'none',0,0);
+  pal.forEach(q=>{
+    const w=(q.b-q.a)*sc;
+    s+=rect(X(q.a),Y(0),w,q.p*sc,'#fff','none',0,0)+rect(X(q.a),Y(0),w,q.p*sc,`url(#${id}-drain)`,'none',0,0)
+      +rect(X(q.a),Y(q.p),w,sem*sc,'#6d6a60','none',0,0);
+  });
+  const fond=pal.map(q=>`${X(q.a)},${Y(q.p+sem)} ${X(q.b)},${Y(q.p+sem)}`).join(' ');
+  s+=`<polyline points="${fond}" fill="none" stroke="var(--encre)" stroke-width="1.6"/>`;
+  // colonnes
+  c.cols.forEach(q=>{
+    const p=prof(q.k), f=state.flux[q.k], w=q.b-q.a, a=state.wings?SULO.ailes/2:0, cx=X((q.a+q.b)/2);
+    if(state.wings) s+=rect(X(q.a),Y(p-30),w*sc,30*sc,'var(--beton-clair)','var(--encre)',1,0);
+    s+=rect(X(q.a+a),Y(-1),(w-2*a)*sc,(p+1)*sc,'var(--beton-clair)','var(--encre)',1.2,0)
+      +rect(X(q.a+a)+1,Y(0)+2,(w-2*a)*sc-2,Math.max(5,9*sc),FLUX[f].color,'none',0,0);
+    const fs=w*sc>95?13:11, y=Math.max(Y(p*.36), Y(0)+Math.max(5,9*sc)+fs*1.6+6), nom={OMR:'OMR',EMB:'Emball.',VERRE:'Verre',TEXTILE:'Textile'}[f];
+    s+=texte(cx,y-fs-3,`n° ${q.k+1}`,{fs:fs+1,fw:700})+texte(cx,y,nom,{fs})+texte(cx,y+fs+3,`${state.vol[q.k]} m³`,{fs});
+    const dep=Math.min(6,state.esp/2);                                   // débord de la plateforme sur le remblai
+    s+=rect(X(q.a+a-dep),Y(0)-Math.max(3,4*sc),(w-2*a+2*dep)*sc,Math.max(3,4*sc),'#8a8d92','var(--encre)',.8,0);
+  });
+  // blindage, à l'extérieur de l'emprise utile
+  s+=rect(X(0)-4,Y(-bl),4,(bl+g.p+sem)*sc,'var(--encre)','none',0,0)+rect(xf,Y(-bl),4,(bl+d.p+sem)*sc,'var(--encre)','none',0,0);
   // sol fini
-  s+=`<line x1="${X(-terr)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(0)}" stroke="var(--encre)" stroke-width="2.5"/><line x1="${X(fw)}" y1="${Y(0)}" x2="${X(fw+terr)}" y2="${Y(0)}" stroke="var(--encre)" stroke-width="2.5"/>`;
-  s+=`<text x="${X(-terr)}" y="${Y(0)-6}" font-size="10.5" fill="var(--encre)">Sol fini (0)</text>`;
-  // cotes
-  s+=dimV(X(-terr)-10,Y(0),Y(cote),`${fr(cote*10,0)} mm`,11,true);
-  s+=dimV(X(fw+terr)+8,Y(0),Y(cote+sem),`${fr((cote+sem)/100,2)} m`,11);
-  s+=dimH(X(0),X(fw),Y(cote+sem+sous)-6,`${Math.round(fw)} cm`,11);
-  s+=`<text x="${X(fw)+4}" y="${Y(-bl)+10}" font-size="9.5" fill="var(--gris)">≤ 50 cm</text>`;
-  s+=`<text x="${X(cx+cw/2)}" y="${Y(cote/2)}" font-size="12" font-weight="700" fill="var(--encre)" text-anchor="middle">Cuvelage ${v} m³</text>`;
-  s+=`<text x="${X(cx+cw/2)}" y="${Y(cote)+sem*sc/2}" font-size="9.5" fill="#fff" text-anchor="middle" dominant-baseline="central">semelle 15 cm</text>`;
-  s+=`<text x="${X(cx+cw/2)}" y="${Y(-4)-5}" font-size="9.5" fill="var(--gris)" text-anchor="middle">plateforme débordante · +1 cm</text>`;
-  $('coupe').innerHTML=s;
-  $('coupeTag').textContent = m.vmax===m.vmin ? `${v} m³` : `${v} m³ (le plus profond)`;
+  s+=ligne(xt0,Y(0),X(0)-4,Y(0),'var(--encre)',2.5)+ligne(xf+4,Y(0),xt1,Y(0),'var(--encre)',2.5)
+    +texte(xt0,Y(0)-9,'Sol fini 0',{fs:11,a:'start'});
+  // seuil de nappe le plus contraignant parmi les colonnes coupées
+  const nap=Math.max(...c.cols.map(q=>prof(q.k)-SULO.vol[state.vol[q.k]].nappe)), bleu='#2f6f9e';
+  s+=ligne(xt0,Y(nap),X(0)-4,Y(nap),bleu,1.8,'stroke-dasharray="7 4"')+ligne(xf+4,Y(nap),xt1,Y(nap),bleu,1.8,'stroke-dasharray="7 4"');
+  // niveau du fond de chaque palier
+  pal.forEach(q=>{
+    const x=X((q.a+q.b)/2), y=Y(q.p+sem);
+    s+=`<path d="M${x-25} ${y+7}h8l-4 -5z" fill="var(--encre)"/>`+rect(x-15,y+3,44,14,'#fff','none',0,2,'opacity=".9"')+texte(x+7,y+10.5,`−${cm1(q.p+sem)}`,{fs:11,fw:700});
+  });
+  // cotes verticales : détail à gauche, profondeur totale à droite
+  const xg=xt0-6, xd=xt1+6;
+  s+=ligne(xg-4,Y(-bl),X(0)-4,Y(-bl),'var(--cote)',.6,'stroke-dasharray="2 3"')
+    +chaineV(xg,[Y(-bl),Y(0),Y(g.p),Y(g.p+sem)],[`≤ ${bl}`,cm1(g.p),sem],{gauche:true})
+    +ligne(xd+4,Y(pMax+sem),X(pal.find(q=>q.p===pMax).b),Y(pMax+sem),'var(--cote)',.6,'stroke-dasharray="2 3"')
+    +chaineV(xd,[Y(0),Y(pMax+sem)],[cm1(pMax+sem)],{fs:13,fw:700});
+  // cotes horizontales : détail puis total
+  const bx=[...new Set([0,...c.cols.flatMap(q=>[q.a,q.b]),c.total])], y1=yBas+12;
+  s+=chaineH(bx.map(X),y1,bx.slice(1).map((v,i)=>cm1(v-bx[i])),{dessous:true})
+    +chaineH([X(0),xf],y1+32,[Math.ceil(c.total)],{fs:13,fw:700});
+  // repères, étagés dans la bande de terrain de droite
+  const r=xf+terr/2+6, dern=c.cols[c.cols.length-1], xr=X((dern.b+c.total)/2);
+  const hr=Math.max(20,d.p*.12*sc);
+  s+=repere(1,xt1-12,Math.max(Y(0)+(d.p*sc)*.72,Y(nap)+20))
+    +repere(2,xf+26,Y(-bl)+Math.min(10,bl*sc/2-6),xf+2,Y(-bl)+Math.min(10,bl*sc/2-6))
+    +repere(3,r,Y(0)+hr,xr,Y(0)+hr)
+    +repere(4,X((dern.a+dern.b)/2),Y(prof(dern.k))-Math.max(11,prof(dern.k)*.22*sc))
+    +repere(5,r-12,Y(d.p+sem/2)+(sem*sc<10?6:0),xf-Math.min(10,(c.total-dern.b)*sc/2+2),Y(d.p+sem/2))
+    +repere(6,X(dern.a+(dern.b-dern.a)*.3),Y(0)-24,X(dern.a+(dern.b-dern.a)*.3),Y(0)-2)
+    +repere(7,xt1-12,Y(nap));
+  if(state.wings) s+=repere(8,r-12,Math.min(Y(d.p-24),Y(d.p+sem/2)+(sem*sc<10?6:0)-19),X(dern.b)-6*sc,Y(d.p-15));
+  s+=echelle(16,H-14,sc)+texte(W-12,H-12,'Cotes en cm',{fs:10.5,c:'var(--gris)',a:'end'});
+  poser(id,W,H,s);
 }
+
+function renderCoupes(m){
+  const c=plansDeCoupe(m), nums=q=>{const n=q.cols.map(x=>x.k+1);return n.length>3&&n[n.length-1]-n[0]===n.length-1?`${n[0]} à ${n[n.length-1]}`:n.join(', ');};
+  renderCoupe('coupeL',m,c.long); renderCoupe('coupeT',m,c.trav);
+  const pl=q=>`colonne${q.cols.length>1?'s':''} ${nums(q)}`;
+  $('coupeLTag').textContent=pl(c.long); $('coupeTTag').textContent=pl(c.trav);
+  const vols=[...new Set(state.vol.slice(0,m.nPlaced))].sort((a,b)=>b-a);
+  const nappe=vols.map(v=>`${SULO.vol[v].nappe} cm${vols.length>1?` (${v} m³)`:''}`).join(' / ');
+  const l=[
+    `<b>Terrain en place</b>, portance ≥ ${fr(SULO.sol,2)} bar`,
+    `<b>Blindage lourd</b>, ${SULO.blindageDepassMax} cm maximum au-dessus du sol`,
+    `<b>Remblai drainant</b> : ${state.esp===0?'cailloux 20/40 ou 35/70':'gravillons 2/4'}`,
+    `<b>Cuvelage béton</b>, ${cm1(state.cuv)} × ${cm1(state.cuv)} cm`,
+    `<b>Semelle de propreté</b> ${SULO.semelle} cm, sable mouillé et damé`,
+    `<b>Plateforme débordante</b>, conteneur calé à +1 cm du sol fini`,
+    `<b>Seuil de nappe</b> : au-delà de ${nappe} d'eau au-dessus de la semelle, ailes béton`];
+  if(state.wings) l.push(`<b>Ailes béton</b>, 2 × 12 cm (hauteur dessinée indicative)`);
+  $('reperes').innerHTML=l.map(t=>`<li>${t}</li>`).join('');
+  $('coupeNote').textContent=(vols.length>1?'Changement de niveau du fond de fouille dessiné à mi-distance des colonnes : position à arrêter avec le terrassier. ':'')
+    +'Terrain de part et d\u2019autre représenté sans échelle.';
+}
+
+function renderDessins(m){ renderPlan(m); if(m.equip==='colonnes') renderCoupes(m); }
 
 /* ═══ Mesures : stats + notes ═══ */
 function stat(k,v,u,sub,major){return `<div class="stat${major?' major':''}"><div class="k">${k}</div><div class="v">${v}<span class="u"> ${u}</span></div>${sub?`<div class="s">${sub}</div>`:''}</div>`;}
 
 function renderMeasures(){
   const m=compute(); const noms={ligne:'En ligne',grille:'En carré / grille',perso:'Personnalisé'};
-  alerts(m); renderPlan(m);
+  const legChantier=state.chantier?`<div class="it"><span class="sw" style="border:1.5px dashed var(--gris)"></span>Zone de chantier (+${fr(state.chantierM)} m)</div>`:'';
+  alerts(m); renderDessins(m);
   if(m.equip==='colonnes'){
-    renderCoupe(m);
     const used=[...new Set(state.flux)];
     $('legend').innerHTML=used.map(k=>`<div class="it"><span class="sw" style="background:${FLUX[k].color}"></span>${FLUX[k].label}</div>`).join('')
-      + (state.wings?`<div class="it"><span class="sw" style="background:var(--beton-clair)"></span>Ailes béton</div>`:'');
+      + (state.wings?`<div class="it"><span class="sw" style="background:var(--beton-clair)"></span>Ailes béton</div>`:'')
+      + `<div class="it"><span class="sw" style="background:#f3efe6;border:2.5px solid var(--encre)"></span>Fouille, bordée par le blindage</div>` + legChantier;
     $('tag').textContent=`${noms[state.mode]} · ${m.r}×${m.c} (${m.nPlaced} colonne${m.nPlaced>1?'s':''})`;
     const prof = m.vmax===m.vmin ? `${fr(m.coteMax/1000,3)}` : `${fr(m.coteMin/1000,3)} / ${fr(m.coteMax/1000,3)}`;
     const surfCh = state.chantier ? ((m.Lp/100+2*state.chantierM)*(m.Wp/100+2*state.chantierM)) : null;
@@ -1483,7 +1623,7 @@ function renderMeasures(){
     const accol = state.esp===0;
     $('notes').innerHTML=`
       <h3>Terrassement &amp; fond de fouille</h3><ul>
-        <li><b>Blindage lourd obligatoire</b> (fouille &gt; 3 m, art. R4534-24) : il doit supporter une grue en charge (~25 t), dépasser de 50 cm maximum au-dessus du sol et rester en place jusqu'à la pose complète.</li>
+        <li><b>Blindage lourd obligatoire</b> (fouille de ${fr(m.profTerr,2)} m à parois verticales ; protection contre les éboulements, Code du travail art. R4534-24) : il doit supporter une grue en charge (~25 t), dépasser de 50 cm maximum au-dessus du sol et rester en place jusqu'à la pose complète.</li>
         <li><b>Semelle de propreté</b> 15 cm (sable mouillé et damé), plane, homogène et <b>de niveau</b>. Portance du sol ≥ ${String(SULO.sol).replace('.',',')} bar. Pose en escalier possible pour rattraper une pente.</li>
         <li><b>Réseaux enterrés</b> à vérifier (DT/DICT) ; déviation à prévoir si besoin. Nappe proche : épuisement/rabattement et ailes béton au-delà de 160 cm (5 m³) / 118 cm (4 m³) d'eau au-dessus de la semelle.</li>
         <li><b>Remblai</b> : ${accol?'<b>colonnes accolées → cailloux 20/40 ou 35/70</b>':'<b>gravillons 2/4</b> (colonnes espacées de 20 cm)'}${accol?' ; gravillons 2/4 si espacées':' ; cailloux 20/40 ou 35/70 si colonnes accolées'}.</li>
@@ -1498,7 +1638,7 @@ function renderMeasures(){
         <li>Implantation et aménagement pour la collecte selon la <b>norme XP H96-205</b> (avril 2022). Chantier clos et indépendant en dehors de la pose.</li>
       </ul>`;
   } else {
-    $('legend').innerHTML=`<div class="it"><span class="sw" style="background:${CARTON}"></span>Cabane à cartons</div><div class="it"><span class="sw" style="background:var(--rouge)"></span>Côté porte (accès collecte)</div>`;
+    $('legend').innerHTML=`<div class="it"><span class="sw" style="background:${CARTON}"></span>Cabane à cartons</div><div class="it"><span class="sw" style="background:var(--rouge)"></span>Côté porte (accès collecte)</div>`+legChantier;
     $('tag').textContent=`${noms[state.mode]} · ${m.r}×${m.c} (${m.nPlaced} cabane${m.nPlaced>1?'s':''})`;
     $('stats').innerHTML=
       stat('Emprise au sol',`${m.Lp} × ${m.Wp}`,'cm',`soit ${fr(m.Lp*m.Wp/10000)} m²`,true)
@@ -1677,6 +1817,11 @@ document.querySelectorAll('.basebtns button').forEach(b=>b.onclick=()=>setBase(b
 $('cad').onchange=e=>{if(e.target.checked)map.addLayer(cadastre);else map.removeLayer(cadastre);};
 $('geojson').onclick=exportGeoJSON;
 $('imprimer').onclick=()=>window.print();
+const dessinsPour=v=>{impression=v;renderDessins(compute());};
+window.addEventListener('beforeprint',()=>dessinsPour(true));
+window.addEventListener('afterprint',()=>dessinsPour(false));
+let largeurVue=0;
+new ResizeObserver(e=>{const w=Math.round(e[0].contentRect.width);if(!w)largeurVue=0;else if(Math.abs(w-largeurVue)>1&&!impression){largeurVue=w;renderDessins(compute());}}).observe($('drawings'));
 $('copier').onclick=()=>{
   const m=compute(); let t;
   if(m.equip==='cabanes'){
