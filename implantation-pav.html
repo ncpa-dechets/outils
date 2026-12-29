@@ -759,8 +759,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .drawing{display:block;}
   .legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0;font-size:13px;}
   .export{display:flex;justify-content:flex-end;gap:6px;margin-top:6px;}
-  .export button{border:1px solid var(--liseré);background:#fff;color:var(--encre);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;}
-  .export button:hover{border-color:var(--rouge);color:var(--rouge);}
+  .export button:not(.btn){border:1px solid var(--liseré);background:#fff;color:var(--encre);border-radius:6px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;}
+  .export button:not(.btn):hover{border-color:var(--rouge);color:var(--rouge);}
   .legend .it{display:flex;align-items:center;gap:7px;}
   .legend .sw{width:15px;height:15px;border-radius:4px;border:1px solid rgba(0,0,0,.2);}
 
@@ -788,6 +788,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .results.show{display:block;}
   .results div{padding:7px 9px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--liseré);}
   .results div:hover{background:var(--vert-clair);}
+  .maptools .export{margin:0;}
   .rotrow{display:flex;align-items:center;gap:7px;font-size:13px;}
   .rotrow input[type=range]{width:110px;accent-color:var(--rouge);}
   .rotrow input[type=number]{width:60px;}
@@ -961,6 +962,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <label class="toggle"><input type="checkbox" id="cad"><span>Cadastre</span></label>
           <label class="toggle"><input type="checkbox" id="cotes" checked><span>Cotes</span></label>
           <label class="toggle"><input type="checkbox" id="etalon"><span>Étalon 10 m</span></label>
+          <div class="export" data-schema="carte"><button class="btn" data-act="copier">Copier l'image</button><button class="btn" data-act="png">Enregistrer en PNG</button></div>
           <button class="btn" id="geojson">Exporter GeoJSON</button>
         </div>
         <div class="mapwrap"><div id="map"></div></div>
@@ -1424,7 +1426,7 @@ function chaineV(x,pts,labs,o={}){
 }
 // échelle graphique, coin bas gauche
 function echelle(x,y,sc){
-  const pas=[25,50,100,200,500].find(v=>v*sc>=42)||1000, d=pas*sc, m=v=>fr(v/100,v%100?(v%50?2:1):0);
+  const pas=[25,50,100,200,500,1000,2000,5000,10000,20000,50000].find(v=>v*sc>=42)||100000, d=pas*sc, m=v=>fr(v/100,v%100?(v%50?2:1):0);
   return rect(x,y,d,5,'var(--encre)','var(--encre)',1,0)+rect(x+d,y,d,5,'#fff','var(--encre)',1,0)
     +texte(x,y-8,'0',{fs:10.5})+texte(x+d,y-8,m(pas),{fs:10.5})+texte(x+2*d,y-8,`${m(2*pas)} m`,{fs:10.5});
 }
@@ -1615,6 +1617,8 @@ function legendePlan(m){
   return l;
 }
 
+const pastille=q=>`<div class="it"><span class="sw" style="background:${q.f}${q.b?`;border:${q.e}px ${q.d?'dashed':'solid'} ${q.b}`:''}"></span>${q.t}</div>`;
+
 function renderDessins(m){ renderPlan(m); if(m.equip==='colonnes') renderCoupes(m); }
 
 /* ═══ Mesures : stats + notes ═══ */
@@ -1623,7 +1627,7 @@ function stat(k,v,u,sub,major){return `<div class="stat${major?' major':''}"><di
 function renderMeasures(){
   const m=compute(); const noms={ligne:'En ligne',grille:'En carré / grille',perso:'Personnalisé'};
   alerts(m); renderDessins(m);
-  $('legend').innerHTML=legendePlan(m).map(q=>`<div class="it"><span class="sw" style="background:${q.f}${q.b?`;border:${q.e}px ${q.d?'dashed':'solid'} ${q.b}`:''}"></span>${q.t}</div>`).join('');
+  $('legend').innerHTML=legendePlan(m).map(pastille).join('');
   if(m.equip==='colonnes'){
     $('tag').textContent=`${noms[state.mode]} · ${m.r}×${m.c} (${m.nPlaced} colonne${m.nPlaced>1?'s':''})`;
     const prof = m.vmax===m.vmin ? `${fr(m.coteMax/1000,3)}` : `${fr(m.coteMin/1000,3)} / ${fr(m.coteMax/1000,3)}`;
@@ -1671,7 +1675,9 @@ function renderMeasures(){
    Chaque image se suffit à elle-même : titre, dessin et légende. Largeur fixe, indépendante de l'écran,
    pour que les textes aient la même taille d'une image à l'autre une fois collées dans un compte rendu. */
 const IMG={W:700, W1:350, marge:16, echelle:3, police:"Calibri,'Segoe UI',system-ui,sans-serif"};
-const SCHEMAS={plan:['Vue en plan','vue-en-plan'], coupeL:['Coupe en long A–A′','coupe-en-long'], coupeT:['Coupe en travers B–B′','coupe-en-travers']};
+const SCHEMAS={plan:['Vue en plan','vue-en-plan'], coupeL:['Coupe en long A–A′','coupe-en-long'], coupeT:['Coupe en travers B–B′','coupe-en-travers'],
+  carte:['Plan d\u2019implantation','plan-implantation']};
+const souci=t=>Object.assign(new Error(t),{court:t});       // erreur dont le texte peut s'afficher dans un bouton
 const ech=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const mesure=(()=>{const c=document.createElement('canvas').getContext('2d');return (t,fs,fw=400)=>{c.font=`${fw} ${fs}px ${IMG.police}`;return c.measureText(t).width;};})();
 // texte sur plusieurs lignes ; morceaux = [[texte, graisse], …]. Renvoie le SVG et la hauteur occupée
@@ -1686,6 +1692,25 @@ function paragraphe(morceaux,x,y,larg,fs,c){
   return {h:lignes.length*lh, s:lignes.map((g,i)=>`<text x="${x}" y="${y+lh*(i+.5)}" font-size="${fs}" fill="${c}" dominant-baseline="central">`
     +g.map((q,j)=>q.map(([p,fw],k)=>`<tspan font-weight="${fw}">${j&&!k?' ':''}${ech(p)}</tspan>`).join('')).join('')+'</text>').join('')};
 }
+// légende en ligne : pastille + libellé, retour à la ligne si besoin. y = milieu de la première ligne
+function legendeSVG(l,y,W){
+  const x0=IMG.marge; let x=x0, s='';
+  l.forEach(q=>{
+    const w=22+mesure(q.t,13);
+    if(x>x0&&x+w>x0+W){x=x0;y+=22;}
+    s+=rect(x,y-7,14,14,q.f,q.b||'#bbb',q.e||1,3,q.d?'stroke-dasharray="3 2"':'')+texte(x+22,y,ech(q.t),{fs:13,a:'start'});
+    x+=w+16;
+  });
+  return {s,bas:y+9};
+}
+const titreSVG=(id,W,tag)=>texte(IMG.marge,IMG.marge+8,SCHEMAS[id][0],{fs:16,fw:700,a:'start'})
+  +texte(IMG.marge+W,IMG.marge+8,ech($(tag).textContent),{fs:12.5,fw:700,c:'var(--rouge)',a:'end'});
+function assembler(s,W,bas,E=IMG.echelle){
+  const w=Math.ceil(W+2*IMG.marge), h=Math.ceil(bas+IMG.marge), css=getComputedStyle(document.documentElement);
+  s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*E}" height="${h*E}" viewBox="0 0 ${w} ${h}" font-family="${IMG.police}">${s}</svg>`;
+  // hors de la page, les variables CSS n'existent plus : on écrit les couleurs en clair
+  return {w,h,E,svg:s.replace(/var\((--[^)]+)\)/g,(_,v)=>css.getPropertyValue(v).trim())};
+}
 function imageSVG(id){
   const m=compute(), M=IMG.marge, haut=M+26;
   const c=id==='plan'?null:plansDeCoupe(m)[id==='coupeL'?'long':'trav'];
@@ -1693,8 +1718,7 @@ function imageSVG(id){
   const d=capture={W:aCote?IMG.W1:IMG.W, hMax:c?300:260};
   try{ if(c) renderCoupe(id,m,c); else renderPlan(m); } finally{ capture=null; }
   const W=aCote?Math.max(IMG.W,d.W+IMG.W1):d.W;
-  let s=texte(M,M+8,SCHEMAS[id][0],{fs:16,fw:700,a:'start'})
-    +texte(M+W,M+8,ech($(id==='plan'?'tag':id+'Tag').textContent),{fs:12.5,fw:700,c:'var(--rouge)',a:'end'})
+  let s=titreSVG(id,W,id==='plan'?'tag':id+'Tag')
     +`<g transform="translate(${M},${haut})">${d.s}</g>`, bas=haut+d.H;
   if(c){
     const x0=aCote?M+d.W+20:M, dispo=M+W-x0, nc=aCote?1:2, lc=(dispo-24*(nc-1))/nc;
@@ -1711,25 +1735,17 @@ function imageSVG(id){
     const n=paragraphe([[noteCoupe(new Set(c.cols.map(q=>state.vol[q.k])).size>1),400]],x0,yMax+3,dispo,12,'var(--gris)');
     s+=n.s; bas=Math.max(bas,yMax+3+n.h);
   } else {
-    let x=M, y=bas+16;
-    legendePlan(m).forEach(q=>{
-      const w=22+mesure(q.t,13);
-      if(x>M&&x+w>M+W){x=M;y+=22;}
-      s+=rect(x,y-7,14,14,q.f,q.b||'#bbb',q.e||1,3,q.d?'stroke-dasharray="3 2"':'')+texte(x+22,y,ech(q.t),{fs:13,a:'start'});
-      x+=w+16;
-    });
-    bas=y+9;
+    const l=legendeSVG(legendePlan(m),bas+16,W); s+=l.s; bas=l.bas;
   }
-  const w=Math.ceil(W+2*M), h=Math.ceil(bas+M), css=getComputedStyle(document.documentElement);
-  s=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*IMG.echelle}" height="${h*IMG.echelle}" viewBox="0 0 ${w} ${h}" font-family="${IMG.police}"><rect width="${w}" height="${h}" fill="#fff"/>${s}</svg>`;
-  // hors de la page, les variables CSS n'existent plus : on écrit les couleurs en clair
-  return {w,h,svg:s.replace(/var\((--[^)]+)\)/g,(_,v)=>css.getPropertyValue(v).trim())};
+  return assembler(s,W,bas);
 }
 async function imagePNG(id){
-  const {w,h,svg}=imageSVG(id), im=new Image();
+  const {w,h,E,svg,fond}=id==='carte'?await imageCarte():imageSVG(id), im=new Image();
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); await im.decode();
-  const cv=document.createElement('canvas'); cv.width=w*IMG.echelle; cv.height=h*IMG.echelle;
-  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  const cv=document.createElement('canvas'); cv.width=w*E; cv.height=h*E;
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  if(fond) fond(ctx);
+  ctx.drawImage(im,0,0,cv.width,cv.height);
   return new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error('image vide')),'image/png'));
 }
 async function enregistrerPNG(id){
@@ -1784,36 +1800,39 @@ function ringGJ(xMin,yMin,w,h){const r=[placeGJ(xMin,yMin),placeGJ(xMin+w,yMin),
 // cm (origine coin haut-gauche de l'emprise, y vers le bas) → rectangle local en mètres
 function cmToLocal(m,x,y,w,h){const Lm=m.L/100,Wm=m.W/100;return {xMin:-Lm/2+x/100, yMin:Wm/2-(y+h)/100, w:w/100, h:h/100};}
 
+// formes de l'implantation, communes à la carte affichée et à l'image exportée
+function formesCarte(m){
+  const isCol=m.equip==='colonnes', Lm=m.L/100, Wm=m.W/100, l=[], d=state.chantierM;
+  if(state.chantier) l.push({pts:ringLL(-Lm/2-d,-Wm/2-d,Lm+2*d,Wm+2*d),c:'#23231f',w:1.5,tirets:'6 5',f:'#ffffff',fo:.15});
+  l.push({pts:ringLL(-Lm/2,-Wm/2,Lm,Wm),c:isCol?'#23231f':'#B91E27',w:isCol?3:2,f:'#B1B993',fo:.25,
+    bulle:isCol?`Fouille ${m.Lp} × ${m.Wp} cm · prof. ${fr(m.profTerr,2)} m`:`Emprise ${m.Lp} × ${m.Wp} cm`, suivi:true});
+  positions(m).forEach(p=>{
+    const r=cmToLocal(m,p.x,p.y,p.w,p.h), f=state.flux[p.k];
+    l.push({pts:ringLL(r.xMin,r.yMin,r.w,r.h),c:'#23231f',w:1.5,f:isCol?FLUX[f].color:CARTON,fo:.85,
+      num:p.k+1, cn:isCol&&f==='EMB'?'#23231f':'#fff',
+      bulle:isCol?`Colonne ${p.k+1} — ${FLUX[f].label} · ${state.vol[p.k]} m³`:`Cabane ${p.k+1} — côté porte en rouge`});
+    if(!isCol) l.push({pts:[placeLL(r.xMin,r.yMin),placeLL(r.xMin+r.w,r.yMin)],c:'#B91E27',w:4,trait:true});
+  });
+  return l;
+}
+function legendeCarte(m){
+  const isCol=m.equip==='colonnes';
+  return (state.chantier?[{t:'Zone de chantier',f:'#fff',b:'#23231f',e:1.5,d:true}]:[])
+    .concat({t:isCol?'Fouille (blindage)':'Emprise au sol',f:'#dfe2d3',b:isCol?'#23231f':'#B91E27',e:2},
+      isCol?[...new Set(state.flux)].map(k=>({t:FLUX[k].label,f:FLUX[k].color})):[{t:'Cabane à cartons',f:CARTON},{t:'Côté porte',f:'#B91E27'}]);
+}
+
 function renderMap(){
   if(!map) return;
-  const m=compute(), isCol=m.equip==='colonnes';
-  const Lm=m.L/100, Wm=m.W/100;
+  const m=compute(), Lm=m.L/100, Wm=m.W/100;
   group.clearLayers();
-  let leg='';
-  if(state.chantier){
-    const d=state.chantierM;
-    L.polygon(ringLL(-Lm/2-d,-Wm/2-d,Lm+2*d,Wm+2*d),{color:'#23231f',weight:1.5,dashArray:'6 5',fill:true,fillColor:'#ffffff',fillOpacity:0.15,interactive:false}).addTo(group);
-    leg+=`<div class="it"><span class="sw" style="border:1.5px dashed #23231f;background:#fff"></span>Zone de chantier</div>`;
-  }
-  const emp=L.polygon(ringLL(-Lm/2,-Wm/2,Lm,Wm),{color:isCol?'#23231f':'#B91E27',weight:isCol?3:2,fillColor:'#B1B993',fillOpacity:0.25})
-    .bindTooltip(isCol?`Fouille ${m.Lp} × ${m.Wp} cm · prof. ${fr(m.profTerr,2)} m`:`Emprise ${m.Lp} × ${m.Wp} cm`,{sticky:true}).addTo(group);
-  leg+=`<div class="it"><span class="sw" style="background:#dfe2d3;border:2px solid ${isCol?'#23231f':'#B91E27'}"></span>${isCol?'Fouille (blindage)':'Emprise au sol'}</div>`;
-
-  positions(m).forEach(p=>{
-    const r=cmToLocal(m,p.x,p.y,p.w,p.h);
-    if(isCol){
-      const f=state.flux[p.k];
-      L.polygon(ringLL(r.xMin,r.yMin,r.w,r.h),{color:'#23231f',weight:1.5,fillColor:FLUX[f].color,fillOpacity:0.85})
-        .bindTooltip(`Colonne ${p.k+1} — ${FLUX[f].label} · ${state.vol[p.k]} m³`,{direction:'top'}).addTo(group);
-    } else {
-      L.polygon(ringLL(r.xMin,r.yMin,r.w,r.h),{color:'#23231f',weight:1.5,fillColor:CARTON,fillOpacity:0.85})
-        .bindTooltip(`Cabane ${p.k+1} — côté porte en rouge`,{direction:'top'}).addTo(group);
-      L.polyline([placeLL(r.xMin,r.yMin),placeLL(r.xMin+r.w,r.yMin)],{color:'#B91E27',weight:4}).addTo(group);
-    }
+  formesCarte(m).forEach(q=>{
+    const o={color:q.c,weight:q.w,interactive:!!q.bulle};
+    if(q.trait){L.polyline(q.pts,o).addTo(group);return;}
+    const g=L.polygon(q.pts,{...o,dashArray:q.tirets,fillColor:q.f,fillOpacity:q.fo}).addTo(group);
+    if(q.bulle) g.bindTooltip(q.bulle,q.suivi?{sticky:true}:{direction:'top'});
   });
-  if(isCol){ const used=[...new Set(state.flux)]; leg+=used.map(k=>`<div class="it"><span class="sw" style="background:${FLUX[k].color}"></span>${FLUX[k].label}</div>`).join(''); }
-  else leg+=`<div class="it"><span class="sw" style="background:${CARTON}"></span>Cabane à cartons</div><div class="it"><span class="sw" style="background:#B91E27"></span>Côté porte</div>`;
-  legendCtl._div.innerHTML=leg;
+  legendCtl._div.innerHTML=legendeCarte(m).map(pastille).join('');
 
   if($('cotes').checked){
     const off=0.9+(state.chantier?state.chantierM:0);
@@ -1828,6 +1847,96 @@ function renderMap(){
     L.polygon(e,{color:'#000',weight:1.5,dashArray:'5 4',fill:false,interactive:false}).addTo(etalonLayer);
     L.marker(e[3],{opacity:0,interactive:false}).bindTooltip('10 × 10 m',{permanent:true,direction:'top'}).addTo(etalonLayer);
   }
+}
+
+/* ═══ Export du plan d'implantation en image ═══
+   Même cadrage que la carte à l'écran, redessiné à la largeur des autres images : fond de carte, implantation
+   à l'échelle, cotes, nord, échelle graphique et légende. */
+async function tuile(gabarit,z,x,y){
+  const r=await fetch(L.Util.template(gabarit,{z,x,y}));
+  if(r.status===404) return null;                          // pas de donnée à cet endroit (mer, bord de couverture)
+  if(!r.ok) throw new Error('tuile '+r.status);
+  return createImageBitmap(await r.blob());
+}
+// fond vectoriel : rendu à part, hors écran, à la définition de l'image
+function fondVectoriel(centre,zoom,W,H){
+  const d=document.createElement('div'); d.style.cssText=`position:fixed;left:-9999px;top:0;width:${W}px;height:${H}px`;
+  document.body.appendChild(d); let gl=null, minuterie;
+  return new Promise((ok,ko)=>{
+    minuterie=setTimeout(()=>ko(new Error('fond trop long à charger')),20000);
+    gl=new maplibregl.Map({container:d,style:'https://tiles.openfreemap.org/styles/positron',center:[centre.lng,centre.lat],zoom:zoom-1,
+      interactive:false,attributionControl:false,preserveDrawingBuffer:true,pixelRatio:IMG.echelle,fadeDuration:0,maxZoom:24});
+    gl.on('error',e=>{if(!e.error||e.error.status!==404)ko(e.error||new Error('fond de carte'));});
+    gl.once('idle',()=>createImageBitmap(gl.getCanvas()).then(ok,ko));
+  }).finally(()=>{clearTimeout(minuterie);if(gl)gl.remove();d.remove();});
+}
+async function imageCarte(){
+  const m=compute(), M=IMG.marge, W=IMG.W, haut=M+26, z=map.getZoom(), e=map.getSize(), k=W/e.x;   // k : unités image par px écran
+  const H=Math.round(Math.min(W,Math.max(W*.55,e.y*k)));                 // ni bandeau, ni image plus haute que large
+  const c0=map.project(map.getCenter(),z), o={x:c0.x-W/2/k, y:c0.y-H/2/k};  // coin haut gauche, en px monde au zoom z
+  const P=ll=>{const p=map.project(ll,z);return [(p.x-o.x)*k,(p.y-o.y)*k];};
+  const formes=formesCarte(m), n1=v=>+v.toFixed(1);
+  const vus=formes[state.chantier?1:0].pts.map(P);
+  if(Math.max(...vus.map(p=>p[0]))<0||Math.min(...vus.map(p=>p[0]))>W||Math.max(...vus.map(p=>p[1]))<0||Math.min(...vus.map(p=>p[1]))>H)
+    throw souci('Implantation hors du cadre');
+
+  // fond de carte, puis cadastre
+  const avecCad=map.hasLayer(cadastre), couches=[];
+  const raster=async(couche,sup,opacite)=>{
+    const zt=Math.min(19,Math.round(z)+sup), px=256*Math.pow(2,z-zt), l=[];
+    for(let x=Math.floor(o.x/px);x*px<o.x+W/k;x++) for(let y=Math.floor(o.y/px);y*px<o.y+H/k;y++)
+      l.push(tuile(couche._url,zt,x,y).then(im=>({im,x:(x*px-o.x)*k,y:(y*px-o.y)*k,t:px*k})));
+    return {opacite,l:await Promise.all(l)};
+  };
+  try{
+    couches.push(...await Promise.all([
+      currentBase==='plan'?fondVectoriel(map.getCenter(),z+Math.log2(k),W,H).then(im=>({opacite:1,l:[{im,x:0,y:0,t:W,h:H}]}))
+        :raster(bases[currentBase],currentBase==='sat'?1:0,1),
+      ...(avecCad?[raster(cadastre,0,cadastre.options.opacity)]:[])]));
+  }catch(err){console.error(err);throw souci('Fond de carte indisponible');}
+  const E=currentBase==='sat'?2:IMG.echelle;               // photo aérienne : fichiers trop lourds au-delà
+  const fond=ctx=>{
+    const R=v=>Math.round(v*E); ctx.save();
+    ctx.beginPath(); ctx.rect(M*E,haut*E,W*E,H*E); ctx.clip(); ctx.translate(M*E,haut*E);
+    couches.forEach(c=>{ctx.globalAlpha=c.opacite;c.l.forEach(q=>{if(q.im)ctx.drawImage(q.im,R(q.x),R(q.y),R(q.x+q.t)-R(q.x),R(q.y+(q.h||q.t))-R(q.y));});});
+    ctx.restore();
+  };
+
+  // implantation
+  const parM=k*Math.pow(2,z)*256/(40075016.7*Math.cos(state.center.lat*Math.PI/180));   // unités image par mètre
+  let g='';
+  formes.forEach(q=>{
+    const p=q.pts.map(P), pts=p.map(a=>a.map(n1).join()).join(' '), tr=`stroke="${q.c}" stroke-width="${q.w}" stroke-linejoin="round" ${q.tirets?`stroke-dasharray="${q.tirets}"`:''}`;
+    if(q.trait){g+=`<polyline points="${pts}" fill="none" ${tr}/>`;return;}
+    g+=`<polygon points="${pts}" fill="${q.f}" fill-opacity="${q.fo}" ${tr}/>`;
+    const cote=Math.min(Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),Math.hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]));
+    if(q.num&&cote>=13) g+=texte(n1((p[0][0]+p[2][0])/2),n1((p[0][1]+p[2][1])/2),q.num,{fs:n1(Math.min(18,cote*.6)),fw:700,c:q.cn});
+  });
+  const boite=(x,y,t)=>{const w=mesure(t,12,700)+12;return rect(n1(x-w/2),n1(y-9),n1(w),18,'#fff','var(--rouge)',1,4,'fill-opacity=".94"')+texte(n1(x),n1(y),t,{fs:12,fw:700,c:'var(--rouge-fonce)'});};
+  if($('cotes').checked){
+    const a=state.rot*Math.PI/180, ch=state.chantier?state.chantierM:0;
+    // étiquette posée au milieu d'un côté, juste à l'extérieur du dessin ; (dx,dy) : direction sortante à l'écran
+    [[0,m.W/200+ch,Math.sin(a),-Math.cos(a),`${fr(m.Lp/100,2)} m`],[m.L/200+ch,0,Math.cos(a),Math.sin(a),`${fr(m.Wp/100,2)} m`]].forEach(([x,y,dx,dy,t])=>{
+      const [px,py]=P(placeLL(x,y)), r=Math.abs(dx)*(mesure(t,12,700)/2+6)+Math.abs(dy)*9+7;
+      g+=boite(px+dx*r,py+dy*r,t);
+    });
+  }
+  if($('etalon').checked){
+    const q=ringLL(-m.L/200-12-(state.chantier?state.chantierM:0),-5,10,10).map(P);
+    g+=`<polygon points="${q.map(a=>a.map(n1).join()).join(' ')}" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5 4"/>`+boite((q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2,'10 × 10 m');
+  }
+  // échelle graphique et nord
+  const ex=echelle(24,H-16,parM/100), fin=Math.max(...[...ex.matchAll(/<text x="([\d.]+)"/g)].map(q=>+q[1]));
+  g+=rect(8,H-36,n1(fin+16),28,'#fff','none',0,4,'fill-opacity=".9"')+ex
+    +`<circle cx="${W-26}" cy="26" r="18" fill="#fff" fill-opacity=".9"/><path d="M${W-26} 11l5.5 14h-11z" fill="var(--rouge)"/>`+texte(W-26,33,'N',{fs:12,fw:700});
+
+  let s=titreSVG('carte',W,'tag')+`<defs><clipPath id="cadre"><rect width="${W}" height="${H}"/></clipPath></defs>`
+    +`<g transform="translate(${M},${haut})"><g clip-path="url(#cadre)">${g}</g>${rect(0,0,W,H,'none','#9a9a96',1,0)}</g>`;
+  const l=legendeSVG(legendeCarte(m),haut+H+18,W);
+  const src={plan:'OpenFreeMap © OpenMapTiles © contributeurs OpenStreetMap',ign:'Plan IGN © IGN / Géoplateforme',sat:'orthophoto © IGN / Géoplateforme'}[currentBase];
+  const n=paragraphe([[`Orientation ${state.rot}° · centre ${state.center.lat.toFixed(5)}, ${state.center.lng.toFixed(5)} (WGS 84). Fond : ${src}${avecCad?' ; cadastre © IGN':''}.`,400]],M,l.bas+5,W,11,'var(--gris)');
+  s+=l.s+n.s;
+  return {...assembler(s,W,l.bas+5+n.h,E),fond};
 }
 
 /* ═══ Export GeoJSON (WGS84) ═══ */
@@ -1907,12 +2016,12 @@ $('cad').onchange=e=>{if(e.target.checked)map.addLayer(cadastre);else map.remove
 $('geojson').onclick=exportGeoJSON;
 $('imprimer').onclick=()=>window.print();
 document.querySelectorAll('.export button').forEach(b=>b.onclick=async()=>{
-  const id=b.parentElement.dataset.schema; signaler(b,'Préparation…');
+  const id=b.parentElement.dataset.schema; signaler(b,'Préparation…',45000);
   try{
     if(b.dataset.act==='png'){await enregistrerPNG(id);signaler(b,'Enregistrée ✓');return;}
     try{await navigator.clipboard.write([new ClipboardItem({'image/png':imagePNG(id)})]);signaler(b,'Copiée ✓');}
-    catch(e){await enregistrerPNG(id);signaler(b,'Copie impossible : PNG enregistré');}   // presse-papiers refusé par le navigateur
-  }catch(e){console.error(e);signaler(b,'Échec de l\u2019export');}
+    catch(e){if(e.court)throw e;await enregistrerPNG(id);signaler(b,'Copie impossible : PNG enregistré');}   // presse-papiers refusé par le navigateur
+  }catch(e){console.error(e);signaler(b,e.court||'Échec de l\u2019export',4000);}
 });
 $('images').onclick=async()=>{
   const b=$('images'), ids=state.equip==='colonnes'?['plan','coupeL','coupeT']:['plan'];
