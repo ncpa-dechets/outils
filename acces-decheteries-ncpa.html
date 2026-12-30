@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
 <style>
 :root{
   --rouge:#B91E27; --encre:#1d2125; --gris:#6b7078; --gris2:#9aa0a6; --trait:#e6e8ea; --fond:#f4f5f6;
@@ -65,6 +66,30 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .sect-leg{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:12.5px}
 .sect-leg span{display:flex;align-items:center;gap:7px}
 .sect-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sect-row{display:flex;align-items:center;gap:7px}
+.sect-row > i{flex:0 0 12px;width:12px;height:12px;border-radius:3px;display:inline-block}
+.sect-leg .sect-row span{display:inline}
+.sect-row .t{margin-left:auto;color:var(--gris);font-variant-numeric:tabular-nums;white-space:nowrap}
+#plan{top:14px;right:14px;width:390px;max-width:calc(100% - 28px);max-height:calc(100% - 28px);overflow-y:auto;padding:14px 16px;z-index:1100}
+#plan h2{font-size:15px;margin:0}
+#plan button:disabled{opacity:.45;cursor:default}
+.site-row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;margin:5px 0}
+.site-row label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.ferme{color:var(--gris2);text-decoration:line-through}
+table.cmp{font-size:12.5px}
+.cmp th{position:static;cursor:default;padding:3px 5px;text-align:right;letter-spacing:.02em;text-transform:none;font-size:11.5px}
+.cmp th:first-child{text-align:left}
+.cmp td{padding:4px 5px;white-space:normal}
+.cmp td.n{white-space:nowrap}
+.cmp tbody tr{cursor:default}
+.mieux{color:#23803a}
+.pire{color:var(--rouge)}
+.cand{width:24px;height:24px;flex:0 0 24px;border-radius:6px;background:#16191c;color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cand-row{display:flex;align-items:center;gap:9px;font-size:13.5px;line-height:1.3;padding:5px 0;border-bottom:1px solid #f0f1f2}
+.cand-row > span:nth-last-child(2){flex:1}
+.cand-row .pill{font-size:12px;padding:4px 10px}
+body.adding .leaflet-container{cursor:crosshair}
+tr.tot td{font-weight:700;border-top:1px solid var(--trait);cursor:default}
 .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 #settings{top:14px;right:14px;width:320px;max-height:calc(100% - 90px);overflow-y:auto;padding:14px 16px}
 #settings h2{font-size:15px;margin:0}
@@ -104,6 +129,7 @@ tbody tr:hover{background:var(--fond)}
 @media (max-width:860px){
   #card{width:auto;right:14px;max-height:52vh}
   #settings{left:14px;right:14px;width:auto;top:auto;bottom:60px;max-height:55vh}
+  #plan{left:14px;width:auto;top:auto;bottom:14px;max-height:60vh}
   #sheet{left:14px}
   #statsbar{font-size:11.5px;padding:6px 12px}
 }
@@ -126,9 +152,12 @@ tbody tr:hover{background:var(--fond)}
   <label id="row-ext" class="srow hidden" style="margin-top:10px"><span style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="chk-ext" checked> <span id="lbl-ext"></span></span></label>
   <div class="foot">
     <button id="btn-settings" class="pill">Réglages</button>
-    <button id="btn-table" class="pill">Tableau par commune</button>
+    <button id="btn-table" class="pill">Tableau</button>
+    <button id="btn-plan" class="pill">Scénarios</button>
   </div>
 </div>
+
+<div id="plan" class="card hidden"></div>
 
 <div id="settings" class="card hidden">
   <div class="headrow"><h2>Réglages</h2><button class="link" id="btn-close-settings">Fermer</button></div>
@@ -146,6 +175,11 @@ tbody tr:hover{background:var(--fond)}
   <div class="srow"><label><input type="checkbox" id="chk-contours" checked> Courbes isochrones</label></div>
   <div class="srow"><label><input type="checkbox" id="chk-allroutes" checked> Itinéraire vers chaque équipement</label></div>
   <p class="muted" id="note-temps" style="margin:6px 0 0"></p>
+  <div id="bloc-ete"><div class="sep"></div>
+  <div class="lbl">Population d'août (hypothèses)</div>
+  <div class="srow"><span>Résidences secondaires remplies à <b id="tx-rs-v"></b></span><input id="tx-rs" type="range" min="0" max="100" step="5" value="50" style="width:110px"></div>
+  <div class="srow"><span>Campings, hôtels remplis à <b id="tx-heb-v"></b></span><input id="tx-heb" type="range" min="0" max="100" step="5" value="75" style="width:110px"></div>
+  <p class="muted" style="margin:4px 0 0"><span id="ete-total"></span> Base : 5 personnes par résidence secondaire, 3 par emplacement de camping, 2 par chambre d'hôtel.</p></div>
   <div class="sep"></div>
   <div class="lbl">Équipements</div>
   <input id="eq-type" type="text" title="Type d'équipement, utilisé dans les libellés" style="margin:4px 0 6px">
@@ -169,7 +203,7 @@ tbody tr:hover{background:var(--fond)}
 <div id="statsbar">Population à moins de 10 min <b id="st-10">–</b> · 15 min <b id="st-15">–</b> · temps moyen <b id="st-mean">–</b> <span style="color:var(--gris2)">(centres de communes)</span></div>
 
 <div id="sheet" class="card hidden">
-  <div class="sheet-head"><b>Temps par commune</b><button id="btn-export-tab" class="pill">Exporter (CSV)</button><button id="btn-close-sheet" class="link">Fermer</button></div>
+  <div class="sheet-head"><button class="pill on" data-v="com">Par commune</button><button class="pill" data-v="sect" style="margin-right:auto">Par secteur</button><button id="btn-export-tab" class="pill">Exporter (CSV)</button><button id="btn-close-sheet" class="link">Fermer</button></div>
   <div class="sheet-body"><table id="tab"><thead></thead><tbody></tbody></table></div>
 </div>
 
@@ -234,8 +268,60 @@ const CONFIG = /*CONFIG_DEBUT*/{
     ]
   },
   "libelle_externe": "hors NCPA",
+  "voisins": [
+    {"nom":"Déchèterie de Colombelles","lat":49.19081,"lon":-0.29789,"gestionnaire":"Caen la mer"},
+    {"nom":"Déchèterie de Ouistreham","lat":49.25813,"lon":-0.26195,"gestionnaire":"Caen la mer"},
+    {"nom":"Déchèterie de Moult","lat":49.117,"lon":-0.19135,"gestionnaire":"Val ès Dunes"},
+    {"nom":"Déchèterie de Mézidon","lat":49.07149,"lon":-0.08068,"gestionnaire":"Lisieux Normandie"},
+    {"nom":"Déchèterie de Pont-l'Évêque","lat":49.28429,"lon":0.19909,"gestionnaire":"Terre d'Auge"},
+    {"nom":"Déchèterie de Touques (la Croix Sonnet)","lat":49.3695,"lon":0.13029,"gestionnaire":"Véolia Propreté"}
+  ],
+  "ete": {
+    "14009": [32, 0, 0, 0],
+    "14012": [11, 0, 0, 0],
+    "14024": [230, 87, 8, 568],
+    "14045": [9, 0, 0, 0],
+    "14046": [36, 0, 0, 0],
+    "14070": [56, 0, 0, 0],
+    "14106": [12, 0, 0, 0],
+    "14110": [21, 0, 0, 0],
+    "14117": [8774, 151, 399, 566],
+    "14198": [37, 0, 0, 0],
+    "14203": [30, 0, 0, 0],
+    "14225": [1989, 141, 75, 898],
+    "14227": [53, 0, 0, 0],
+    "14229": [86, 0, 10, 0],
+    "14231": [74, 0, 0, 0],
+    "14246": [4, 0, 0, 0],
+    "14305": [206, 655, 0, 0],
+    "14306": [28, 48, 0, 0],
+    "14308": [19, 0, 0, 0],
+    "14316": [62, 0, 0, 0],
+    "14328": [12, 0, 0, 0],
+    "14329": [42, 0, 0, 0],
+    "14335": [51, 0, 0, 0],
+    "14338": [4078, 567, 73, 940],
+    "14409": [1722, 837, 137, 122],
+    "14494": [21, 0, 0, 0],
+    "14499": [18, 0, 0, 0],
+    "14524": [32, 0, 12, 0],
+    "14530": [27, 185, 0, 0],
+    "14550": [17, 0, 0, 0],
+    "14598": [41, 0, 0, 0],
+    "14606": [34, 0, 0, 0],
+    "14657": [4, 0, 0, 0],
+    "14660": [27, 0, 0, 0],
+    "14665": [23, 0, 0, 0],
+    "14698": [6, 0, 0, 0],
+    "14724": [969, 0, 7, 176],
+    "14743": [46, 0, 0, 0]
+  },
   "note_equipements": "Positions issues du relevé des déchèteries. Les ajustements faits sur la carte sont mémorisés dans ce navigateur."
 }/*CONFIG_FIN*/;
+
+/* voisins : déchèteries hors territoire sans convention, étudiées dans l'onglet Conventions (positions OpenStreetMap, gestionnaires SINOE 2026).
+   ete : par commune, [résidences secondaires et logements occasionnels (INSEE, recensement 2023), emplacements de camping,
+   chambres d'hôtel, lits en résidences de tourisme et assimilés (INSEE, capacités touristiques 2026)]. */
 
 /* Profils de déplacement : réseau OSM retenu, vitesses (km/h), sens uniques */
 const PROFILS = {
@@ -605,7 +691,139 @@ function contourSegments(f, W, H, level, inside){
   return segs;
 }
 
-if(typeof module !== "undefined") module.exports = { normNom, resolveCommunes, markExternal, CONFIG, PROFILS, makeForwardSolver, overpassToNetwork, buildGraph, buildIndex, nearestNode, dijkstra, tracePath, parseDestCSV, splitCSVLine, inGeom, wayDirection, blurField, contourSegments };
+/* ----------------------------------------------------------------
+   Secteurs : passage de la grille de pixels à des polygones propres
+   ---------------------------------------------------------------- */
+/* Pixels sans voie proche : prennent le secteur voisin. Îlots de moins de minPx pixels : absorbés par leur entourage. */
+function cleanLabels(lab, W, H, minPx){
+  const N = W*H, queue = new Int32Array(N); let qt = 0;
+  for(let p = 0; p < N; p++) if(lab[p] >= 0) queue[qt++] = p;
+  if(!qt) return lab;
+  const around = (p, fn) => { const x = p % W; if(x > 0) fn(p-1); if(x < W-1) fn(p+1); if(p >= W) fn(p-W); if(p < N-W) fn(p+W); };
+  for(let qh = 0; qh < qt; qh++){ const p = queue[qh]; around(p, v => { if(lab[v] < 0){ lab[v] = lab[p]; queue[qt++] = v; } }); }
+  for(let pass = 0; pass < 4; pass++){
+    const seen = new Uint8Array(N); let changed = false;
+    for(let s = 0; s < N; s++){
+      if(seen[s]) continue;
+      const L0 = lab[s], comp = [s], border = new Map(); seen[s] = 1;
+      for(let h = 0; h < comp.length; h++) around(comp[h], v => {
+        if(lab[v] === L0){ if(!seen[v]){ seen[v] = 1; comp.push(v); } } else border.set(lab[v], (border.get(lab[v]) || 0) + 1); });
+      if(comp.length >= minPx || !border.size) continue;
+      const to = [...border].sort((a, b) => b[1] - a[1])[0][0];
+      for(const p of comp) lab[p] = to;
+      changed = true;
+    }
+    if(!changed) break;
+  }
+  return lab;
+}
+/* Douglas-Peucker sur une ligne ouverte */
+function simplifyLine(pts, tol){
+  if(pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length-1] = 1;
+  const stack = [[0, pts.length-1]];
+  while(stack.length){
+    const [a, b] = stack.pop(), [ax, ay] = pts[a], dx = pts[b][0]-ax, dy = pts[b][1]-ay, l2 = dx*dx + dy*dy;
+    let best = -1, bd = tol*tol;
+    for(let i = a+1; i < b; i++){
+      const u = l2 ? Math.max(0, Math.min(1, ((pts[i][0]-ax)*dx + (pts[i][1]-ay)*dy) / l2)) : 0;
+      const d = (pts[i][0]-ax-u*dx)**2 + (pts[i][1]-ay-u*dy)**2;
+      if(d > bd){ bd = d; best = i; }
+    }
+    if(best > 0){ keep[best] = 1; stack.push([a, best], [best, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+/* Contours de chaque secteur, en coordonnées de grille. Une limite commune à deux secteurs n'est simplifiée
+   qu'une fois, dans un sens canonique : les polygones voisins se touchent sans trou ni recouvrement.
+   La grille est prolongée de 2 pixels pour déborder du territoire (découpage exact fait ensuite sur les communes). */
+function traceLabels(lab, W, H, tol){
+  const PW = W + 4, PH = H + 4, VW = PW + 1;
+  const at = (x, y) => (x < 0 || y < 0 || x >= PW || y >= PH) ? -9
+    : lab[Math.max(0, Math.min(H-1, y-2))*W + Math.max(0, Math.min(W-1, x-2))];
+  const isNode = (x, y) => { const a = at(x-1, y-1), b = at(x, y-1), c = at(x, y), d = at(x-1, y);
+    return (a !== b) + (b !== c) + (c !== d) + (d !== a) > 2; };
+  const edges = new Map();                               // secteur → (sommet → sens sortants) ; intérieur à droite
+  const add = (L, x, y, d) => { let m = edges.get(L); if(!m) edges.set(L, m = new Map()); const k = y*VW + x, a = m.get(k); a ? a.push(d) : m.set(k, [d]); };
+  for(let y = 0; y < PH; y++) for(let x = 0; x < PW; x++){
+    const L = at(x, y);
+    if(at(x, y-1) !== L) add(L, x, y, 0);
+    if(at(x+1, y) !== L) add(L, x+1, y, 1);
+    if(at(x, y+1) !== L) add(L, x+1, y+1, 2);
+    if(at(x-1, y) !== L) add(L, x, y+1, 3);
+  }
+  const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], cache = new Map();
+  const arc = v => {                                     // v : sommets successifs d'un arc (extrémités comprises)
+    const n = v.length, key = (a, b) => a[1]*VW + a[0] + ":" + (b[1]*VW + b[0]);
+    const kf = key(v[0], v[1]), kb = key(v[n-1], v[n-2]), rev = kb < kf, k = rev ? kb : kf;
+    let s = cache.get(k);
+    if(!s){
+      const w = rev ? v.slice().reverse() : v, m = [w[0]];
+      for(let i = 0; i < n-1; i++) m.push([(w[i][0]+w[i+1][0])/2, (w[i][1]+w[i+1][1])/2]); // milieux : gomme l'effet d'escalier
+      m.push(w[n-1]);
+      cache.set(k, s = simplifyLine(m, tol));
+    }
+    return rev ? s.slice().reverse() : s;
+  };
+  const loop = v => {                                    // contour fermé sans jonction : départ et sens canoniques
+    let o = 0; for(let i = 1; i < v.length; i++) if(v[i][1]*VW + v[i][0] < v[o][1]*VW + v[o][0]) o = i;
+    const r = v.slice(o).concat(v.slice(0, o)), h = r.length >> 1;
+    let far = h, fd = 0; r.forEach((q, i) => { const d = (q[0]-r[0][0])**2 + (q[1]-r[0][1])**2; if(d > fd || (d === fd && q[1]*VW + q[0] < r[far][1]*VW + r[far][0])){ fd = d; far = i; } });
+    return arc(r.slice(0, far+1)).slice(0, -1).concat(arc(r.slice(far).concat([r[0]])).slice(0, -1));
+  };
+  const out = new Map();
+  for(const [L, m] of edges){
+    const rings = [];
+    for(const [k0, dirs] of m) while(dirs.length){
+      let x = k0 % VW, y = (k0 - x) / VW, d = dirs.pop(); const x0 = x, y0 = y, v = [];
+      for(;;){
+        v.push([x, y]); x += DX[d]; y += DY[d];
+        if(x === x0 && y === y0) break;
+        const a = m.get(y*VW + x); let nd = (d+1) & 3;   // à une jonction en damier, tourner autour du même pixel
+        if(!a.includes(nd)) nd = a.includes(d) ? d : a[0];
+        a.splice(a.indexOf(nd), 1); d = nd;
+      }
+      const cut = v.map((q, i) => isNode(q[0], q[1]) ? i : -1).filter(i => i >= 0);
+      let r;
+      if(!cut.length) r = loop(v);
+      else { r = []; const c = v.slice(cut[0]).concat(v.slice(0, cut[0]), [v[cut[0]]]), n = c.length; let a = 0;
+        for(let i = 1; i < n; i++) if(i === n-1 || isNode(c[i][0], c[i][1])){ r = r.concat(arc(c.slice(a, i+1)).slice(0, -1)); a = i; } }
+      if(r.length >= 3) rings.push(r.map(q => [q[0]-2, q[1]-2]));
+    }
+    out.set(L, ringsToPolygons(rings));
+  }
+  return out;
+}
+const ringArea2 = r => { let s = 0; for(let i = 0, j = r.length-1; i < r.length; j = i++) s += r[j][0]*r[i][1] - r[i][0]*r[j][1]; return s; };
+/* Contours extérieurs (aire positive dans la grille, y vers le bas) et trous rattachés au plus petit contour qui les contient */
+function ringsToPolygons(rings){
+  const outer = rings.filter(r => ringArea2(r) > 0).map(r => ({ r, a: ringArea2(r), holes: [] })).sort((x, y) => x.a - y.a);
+  for(const h of rings.filter(r => ringArea2(r) < 0)){
+    const c = [(h[0][0]+h[1][0])/2, (h[0][1]+h[1][1])/2], o = outer.find(o => o.a > -ringArea2(h) && inRing(c[0], c[1], o.r));
+    if(o) o.holes.push(h);
+  }
+  return outer.map(o => [o.r].concat(o.holes).map(r => r.concat([r[0]])));
+}
+/* Surface (m²) d'un MultiPolygon GeoJSON, sur la sphère */
+function geoArea(coords){
+  const R = 6371008.8, r = Math.PI/180; let sum = 0;
+  for(const poly of coords) poly.forEach((ring, q) => {
+    let s = 0; for(let i = 0; i < ring.length-1; i++) s += (ring[i+1][0]-ring[i][0])*r * (2 + Math.sin(ring[i][1]*r) + Math.sin(ring[i+1][1]*r));
+    sum += (q ? -1 : 1) * Math.abs(s*R*R/2);
+  });
+  return sum;
+}
+/* Indicateurs pondérés par la population ; list = [{ t: secondes, pop }]. Les temps inconnus comptent dans pop, pas dans les temps. */
+function weightedStats(list){
+  const L = list.filter(x => isFinite(x.t) && x.pop > 0).sort((a, b) => a.t - b.t);
+  const popTot = list.reduce((a, x) => a + x.pop, 0);
+  let pop = 0, sum = 0, p10 = 0, p15 = 0;
+  for(const x of L){ pop += x.pop; sum += x.pop*x.t; if(x.t <= 600) p10 += x.pop; if(x.t <= 900) p15 += x.pop; }
+  let acc = 0, p90 = NaN; for(const x of L){ acc += x.pop; if(acc >= 0.9*pop){ p90 = x.t; break; } }
+  return { pop: popTot, mean: pop ? sum/pop : NaN, p90, s10: pop ? p10/pop : NaN, s15: pop ? p15/pop : NaN };
+}
+
+if(typeof module !== "undefined") module.exports = { cleanLabels, simplifyLine, traceLabels, geoArea, weightedStats, haversine, normNom, resolveCommunes, markExternal, CONFIG, PROFILS, makeForwardSolver, overpassToNetwork, buildGraph, buildIndex, nearestNode, dijkstra, tracePath, parseDestCSV, splitCSVLine, inGeom, wayDirection, blurField, contourSegments };
 </script>
 
 <script>
@@ -620,13 +838,16 @@ const S = {
   dest: loadDest(), editMode: false, mode: "from", useExt: true,
   per: [], near: null, raster: null, overlay: null, destMarkers: [],
   acc: [], accWarnings: [], groups: null, comGroup: [], outGroup: null,
+  ete: false, tauxRS: 0.5, tauxHeb: 0.75, tCache: new Map(), IXr: null,
+  base: null, baseExt: true, adding: false, planTab: "scen", search: null, searchRun: 0, searchObj: "gain", conv: null, cmp: null,
+  carr: null, carrRaw: null, sect: null, sectStats: null, sectErr: null, sectMode: "fin", sheet: "com", sortSect: { col: "pop", asc: false },
   sort: { col: "nom", asc: true }, tabRows: [], lastRows: []
 };
 function loadDest(){
   try{ const s = JSON.parse(localStorage.getItem(STORE_KEY)); if(s && s.items && s.items.length && s.src === JSON.stringify(DEFAULT_DEST)) return s; }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_DEST));
 }
-function saveDest(){ try{ S.dest.src = JSON.stringify(DEFAULT_DEST); localStorage.setItem(STORE_KEY, JSON.stringify(S.dest)); }catch(e){} }
+function saveDest(){ if(S.base) return; /* scénario en cours : rien n'est mémorisé */ try{ S.dest.src = JSON.stringify(DEFAULT_DEST); localStorage.setItem(STORE_KEY, JSON.stringify(S.dest)); }catch(e){} }
 const $ = id => document.getElementById(id);
 const fmtMin = s => !isFinite(s) ? "–" : (s < 60 ? "< 1 min" : Math.round(s/60) + " min");
 const fmtKm = m => !isFinite(m) ? "–" : (m/1000).toFixed(1).replace(".", ",") + " km";
@@ -634,7 +855,7 @@ const coef = () => PROFIL.coef_trafic ? parseFloat($("coef").value) : 1;
 const destColor = k => DEST_COLORS[k % DEST_COLORS.length];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const isActive = i => !S.dest.items[i].externe || S.useExt;
+const isActive = i => !S.dest.items[i].ferme && (!S.dest.items[i].externe || S.useExt);
 const EXT = () => CONFIG.libelle_externe || "hors territoire";
 const plural = s => /s$|x$/.test(s) ? s : s + "s";
 function shortName(nom){
@@ -676,8 +897,11 @@ const CanvasOverlay = L.ImageOverlay.extend({
   }
 });
 const communesLayer = L.geoJSON(null, { style: { color: "#5f6670", weight: 0.8, fill: false, opacity: 0.55 }, interactive: false }).addTo(map);
+const sectorsLayer = L.geoJSON(null, { pane: "raster", interactive: false,
+  style: f => ({ color: "#fff", weight: 2.5, opacity: 1, fillColor: destColor(f.properties.k), fillOpacity: $("opacity").value/100*0.9 }) }).addTo(map);
 const contourLayer = L.layerGroup().addTo(map);
 const routesLayer = L.layerGroup().addTo(map);
+const searchLayer = L.layerGroup().addTo(map);
 const destLayer = L.layerGroup().addTo(map);
 const startMarker = L.marker([49.26, -0.12], { draggable: true, zIndexOffset: 1000, keyboard: false,
   icon: L.divIcon({ className: "", html: '<div class="startmark"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }) });
@@ -788,7 +1012,7 @@ async function loadFromInternet(){
     setLoading("Téléchargement des communes…");
     const com = await fetchCommunes();
     const b = communesBBox(com);
-    for(const d of S.dest.items){ b.s = Math.min(b.s, d.lat); b.n = Math.max(b.n, d.lat); b.w = Math.min(b.w, d.lon); b.e = Math.max(b.e, d.lon); }
+    for(const d of S.dest.items.concat(CONFIG.voisins || [])){ b.s = Math.min(b.s, d.lat); b.n = Math.max(b.n, d.lat); b.w = Math.min(b.w, d.lon); b.e = Math.max(b.e, d.lon); }
     const osm = await fetchRoads(b);
     setLoading("Construction du réseau…");
     await new Promise(r => setTimeout(r, 30));
@@ -798,13 +1022,17 @@ async function loadFromInternet(){
     setLoading("Échec du téléchargement : " + esc(e.message) + ". Réessayez via Réglages › « Recharger depuis OSM », ou ouvrez un réseau enregistré.", true);
   }
 }
-function installData(com, net, label){
-  S.communes = com; S.net = net;
+function fitTerritory(){
+  const fb = communesLayer.getBounds(), large = window.innerWidth > 860; S.dest.items.forEach(d => fb.extend([d.lat, d.lon]));
+  map.fitBounds(fb, { paddingTopLeft: [large ? 360 : 10, 10], paddingBottomRight: [large && !$("plan").classList.contains("hidden") ? 420 : 70, 60] });
+}
+function installData(com, net, label, carreaux){
+  if(S.base){ S.dest = S.base; S.useExt = S.baseExt; S.base = null; clearSearch(); }
+  S.communes = com; S.net = net; S.carr = S.sect = S.sectStats = null;
   S.G = buildGraph(net); S.IX = buildIndex(S.G); S.fwd = makeForwardSolver(S.G);
   communesLayer.clearLayers();
   com.forEach(c => communesLayer.addData({ type: "Feature", properties: { nom: c.nom }, geometry: c.contour }));
-  const fb = communesLayer.getBounds(); S.dest.items.forEach(d => fb.extend([d.lat, d.lon]));
-  map.fitBounds(fb, { paddingTopLeft: [window.innerWidth > 860 ? 360 : 10, 10], paddingBottomRight: [70, 60] });
+  fitTerritory();
   $("status").textContent = (label || "Réseau " + PROFIL.libelle + " prêt") + ` : ${com.length} communes, ${S.G.mainSize.toLocaleString("fr-FR")} nœuds.`;
   $("btn-save").disabled = false;
   setLoading(null);
@@ -814,6 +1042,7 @@ function installData(com, net, label){
     startMarker.setLatLng(h ? [ +h[1], +h[2] ] : communesLayer.getBounds().getCenter()).addTo(map);
   }
   recomputeAll();
+  loadCarreaux(carreaux);
 }
 
 /* ================================================================
@@ -851,11 +1080,12 @@ function recomputeAll(){
   S.per = S.dest.items.length <= MAX_DETAIL ? snaps.map(s => s.node >= 0 ? dijkstra(S.G, [s]) : null) : [];
   if(!["from", "near", "sect"].includes(S.mode) && !S.per[+S.mode]) S.mode = "from";
   const hasExt = S.dest.items.some(d => d.externe);
-  $("row-ext").classList.toggle("hidden", !hasExt);
+  $("row-ext").classList.toggle("hidden", !hasExt || !!S.base);
   $("lbl-ext").textContent = `Inclure les ${plural(S.dest.type)} ${EXT()}` + (S.acc.some(Boolean) ? " (selon conventions)" : "");
   if(S.accWarnings.length) $("status").innerHTML = esc($("status").textContent.split(" Conventions")[0]) +
     `<br><span style="color:var(--rouge)">Conventions : ${S.accWarnings.map(esc).join(" ; ")}</span>`;
-  drawDestMarkers(); drawDestList(); drawChips(); computeTable(); updatePoint(true);
+  drawDestMarkers(); S.sect = S.sectStats = null;
+  drawDestList(); drawChips(); computeTable(); updatePoint(true); refreshSectors(); drawPlan();
 }
 const comIndexAt = (lat, lng) => S.communes.findIndex(c => inGeom(lng, lat, c.contour));
 const canUse = (i, comIdx) => !S.dest.items[i].externe || !S.acc[i] || (comIdx >= 0 && S.acc[i].has(S.communes[comIdx].code));
@@ -944,11 +1174,7 @@ function renderRaster(){
   const arr = currentTimes(), k = coef();
   contourLayer.clearLayers();
   const resAt = p => R.com[p] >= 0 ? S.comGroup[R.com[p]].res : S.outGroup.res;
-  if(arr && S.mode === "sect"){
-    const destRGB = S.dest.items.map((_, i) => hexRGB(destColor(i)));
-    for(let p = 0; p < N; p++){ const nd = R.node[p]; if(nd < 0) continue; const s = resAt(p).src[nd]; if(s < 0) continue;
-      const rgb = destRGB[s]; d[p*4] = rgb[0]; d[p*4+1] = rgb[1]; d[p*4+2] = rgb[2]; d[p*4+3] = 235; }
-  } else if(arr){
+  if(arr && S.mode !== "sect"){          // les secteurs sont dessinés en polygones (sectorsLayer)
     const F = R.field;
     for(let p = 0; p < N; p++){
       const nd = R.node[p], t = nd < 0 ? Infinity : arr.grouped ? resAt(p).time[nd] : arr.time[nd];
@@ -1012,7 +1238,8 @@ const schedule = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; u
 startMarker.on("dragstart", () => { S.startLabel = null; });
 startMarker.on("drag", schedule);
 startMarker.on("dragend", () => { updatePoint(true); updateHash(); });
-map.on("click", e => { if(!S.G || S.editMode) return; S.startLabel = null; startMarker.setLatLng(e.latlng); updatePoint(true); updateHash(); });
+map.on("click", e => { if(S.G && S.adding){ addSite(e.latlng.lat, e.latlng.lng); return; }
+  if(!S.G || S.editMode) return; S.startLabel = null; startMarker.setLatLng(e.latlng); updatePoint(true); updateHash(); });
 function updateHash(){ const ll = startMarker.getLatLng(); history.replaceState(null, "", "#from=" + ll.lat.toFixed(5) + "," + ll.lng.toFixed(5)); }
 
 function updatePoint(redraw){
@@ -1045,7 +1272,7 @@ function updatePoint(redraw){
   const showLbl = S.dest.items.length <= 6;
   S.destMarkers.forEach((m, i) => {
     const r = rows.find(x => x.i === i);
-    const txt = esc(shortName(S.dest.items[i].nom)) + (r ? " · " + fmtMin(r.t) : (S.dest.items[i].externe && !S.useExt ? " · non incluse" : refused.some(x => x.i === i) ? " · sans convention" : ""));
+    const txt = esc(shortName(S.dest.items[i].nom)) + (r ? " · " + fmtMin(r.t) : (S.dest.items[i].ferme ? " · fermée" : S.dest.items[i].externe && !S.useExt ? " · non incluse" : refused.some(x => x.i === i) ? " · sans convention" : ""));
     m.setTooltipContent(txt);
     if(showLbl && !m.isTooltipOpen()) m.openTooltip();
   });
@@ -1081,14 +1308,13 @@ function drawChips(){
   if(S.per.filter(Boolean).length <= 8) S.per.forEach((r, i) => r && opts.push([String(i), shortName(S.dest.items[i].nom), destColor(i)]));
   $("chips").innerHTML = opts.map(([v, t, col]) =>
     `<button class="pill ${S.mode === v ? "on" : ""}" data-m="${v}" title="${v === "from" ? "Temps depuis le point de départ" : v === "near" ? "Temps vers " + esc(typ) + " le plus proche" : v === "sect" ? esc(cap(typ)) + " le plus proche de chaque endroit" : "Temps vers cet équipement"}">${col ? `<span class="dot" style="background:${col}"></span>` : ""}${esc(t)}</button>`).join("");
-  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; drawChips(); renderRaster(); });
+  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; drawChips(); renderRaster(); refreshSectors(); if(S.mode === "sect") $("legend").scrollIntoView({ block: "nearest" }); });
   drawLegend();
 }
 function drawLegend(){
   const el = $("legend");
   if(S.mode === "sect"){
-    el.innerHTML = '<div class="sect-leg">' + S.dest.items.map((d, i) => [d, i]).filter(([d, i]) => isActive(i)).slice(0, 12)
-      .map(([d, i]) => `<span><i style="background:${destColor(i)}"></i>${esc(d.nom)}${d.externe ? `<span class="tag">${esc(EXT())}</span>` : ""}</span>`).join("") + "</div>";
+    drawSectorLegend(el);
   } else if($("chk-smooth").checked){
     const g = TIME_CLASSES.map((c, i) => `${c.color} ${i * 20}%`).join(",");
     el.innerHTML = `<div class="grad" style="background:linear-gradient(to right,${g})"></div>
@@ -1100,15 +1326,456 @@ function drawLegend(){
 }
 
 /* ================================================================
+   Secteurs de desserte : population, limites, indicateurs, exports
+   ================================================================ */
+const WFS_CARREAUX = "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=INSEE.FILOSOFI.INDICATORS:carreaux_200m&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&PROPERTYNAME=geom,ind,depcom";
+const ILOT_MIN_M2 = 250000;      // un secteur isolé plus petit que 25 ha est rattaché à son entourage
+async function fetchCarreaux(b){
+  const out = [], page = 5000;
+  for(let start = 0; ; start += page){
+    const r = await fetch(`${WFS_CARREAUX}&COUNT=${page}&STARTINDEX=${start}&BBOX=${b.s},${b.w},${b.n},${b.e},urn:ogc:def:crs:EPSG::4326`);
+    if(!r.ok) throw new Error("Géoplateforme IGN : " + r.status);
+    const f = (await r.json()).features;
+    for(const x of f){ const q = x.geometry.coordinates[0][0].slice(0, 4);
+      out.push([+(q.reduce((a, p) => a + p[1], 0)/4).toFixed(6), +(q.reduce((a, p) => a + p[0], 0)/4).toFixed(6), x.properties.ind, x.properties.depcom]); }
+    if(f.length < page) break;
+  }
+  if(!out.length) throw new Error("aucun carreau sur ce territoire");
+  return out;
+}
+/* Carreaux [lat, lon, individus, commune] rattachés au réseau, puis calés sur la population de chaque commune */
+function installCarreaux(raw){
+  const R = S.raster, codes = new Map(S.communes.map((c, i) => [c.code, i])), pts = [], tot = S.communes.map(() => 0);
+  S.carrRaw = raw; S.tCache = new Map();
+  // seuls les nœuds d'où l'on peut rejoindre un site : évite les bouts de voie sans issue
+  S.IXr = buildIndex({ n: S.G.n, lat: S.G.lat, lon: S.G.lon, main: S.G.main.map((m, i) => m && isFinite(S.near.time[i]) ? 1 : 0) });
+  const push = (lat, lon, pop, ci) => {
+    const sn = nearestNode(S.G, S.IXr, lat, lon, 12); if(sn.node < 0) return;
+    const i = Math.max(0, Math.min(R.W-1, Math.round((lon - R.colLng[0]) / (R.colLng[R.W-1] - R.colLng[0]) * (R.W-1))));
+    const j = Math.max(0, Math.min(R.H-1, Math.round((lat - R.rowLat[0]) / (R.rowLat[R.H-1] - R.rowLat[0]) * (R.H-1))));
+    pts.push({ node: sn.node, acc: sn.dist / ACCESS_SPEED, px: j*R.W + i, pop, ci }); tot[ci] += pop;
+  };
+  if(raw) for(const [lat, lon, ind, dep] of raw){ const ci = codes.has(dep) ? codes.get(dep) : comIndexAt(lat, lon); if(ci >= 0) push(lat, lon, ind, ci); }
+  // commune sans carreau (ou carroyage indisponible) : population répartie uniformément
+  const vide = tot.map(t => !t);
+  if(vide.some(Boolean)) for(let j = 2; j < R.H; j += 4) for(let i = 2; i < R.W; i += 4){ const ci = R.com[j*R.W+i]; if(ci >= 0 && vide[ci]) push(R.rowLat[j], R.colLng[i], 1, ci); }
+  for(const p of pts) p.popR = p.pop * S.communes[p.ci].population / tot[p.ci];
+  S.carr = pts; S.sect = null; applyPop(); drawEte();
+}
+async function loadCarreaux(raw){
+  installCarreaux(raw || null);
+  if(!raw){
+    const net = S.net;
+    try{ const c = await fetchCarreaux(communesBBox(S.communes)); if(S.net !== net) return; installCarreaux(c); }
+    catch(e){ console.warn("Carroyage INSEE :", e); }
+  }
+  computeTable(); refreshSectors(); drawPlan();
+}
+/* Limites des secteurs. « fin » : le plus rapide en tout point ; « com » : chaque commune entière va au meilleur choix pour ses habitants */
+function computeSectors(){
+  const R = S.raster, P = window.polygonClipping, r6 = v => Math.round(v*1e6)/1e6;
+  const multi = g => g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  const contour = S.communes.map(c => multi(c.contour).map(p => p.map(r => r.map(([x, y]) => [r6(x), r6(y)]))));
+  const pieces = [];                                     // { ci, k, geom, area }
+  if(S.sectMode === "com"){
+    // temps moyen des habitants vers chaque site ; un carreau accroché à une voie sans issue (temps infini) est ignoré
+    const lists = S.communes.map(() => S.dest.items.map(() => []));
+    for(const c of S.carr) S.per.forEach((r, k) => { if(r) lists[c.ci][k].push({ t: r.time[c.node] + c.acc, pop: c.pop }); });
+    const cost = lists.map(l => l.map(x => weightedStats(x).mean));
+    S.communes.forEach((c, ci) => {
+      const best = S.comGroup[ci].idx.filter(k => isFinite(cost[ci][k])).sort((a, b) => cost[ci][a] - cost[ci][b])[0];
+      if(best !== undefined) pieces.push({ ci, k: best, geom: contour[ci], area: geoArea(contour[ci]) });
+    });
+    const by = new Map(pieces.map(p => [p.ci, p.k]));
+    for(const c of S.carr) c.k = by.has(c.ci) ? by.get(c.ci) : -1;
+  } else {
+    if(!P) throw new Error("bibliothèque de découpage non chargée (connexion Internet requise)");
+    const px = haversine(R.rowLat[0], R.colLng[0], R.rowLat[0], R.colLng[R.W-1]) / (R.W-1);
+    const interp = (a, v) => { const n = a.length, i = Math.max(0, Math.min(n-2, Math.floor(v - 0.5))); return a[i] + (a[i+1]-a[i]) * (v - 0.5 - i); };
+    for(const g of new Set(S.comGroup)){
+      const lab = new Int16Array(R.W*R.H);
+      for(let p = 0; p < lab.length; p++) lab[p] = R.node[p] < 0 ? -1 : g.res.src[R.node[p]];
+      cleanLabels(lab, R.W, R.H, Math.round(ILOT_MIN_M2 / (px*px)));
+      for(const c of S.carr) if(S.comGroup[c.ci] === g) c.k = lab[c.px];
+      const polys = new Map();
+      for(const [k, mp] of traceLabels(lab, R.W, R.H, 0.7)) if(k >= 0)
+        polys.set(k, mp.map(p => p.map(r => r.map(([x, y]) => [r6(interp(R.colLng, x)), r6(interp(R.rowLat, y))]))));
+      S.communes.forEach((c, ci) => { if(S.comGroup[ci] !== g) return;
+        for(const [k, mp] of polys){ const geom = P.intersection(contour[ci], mp); if(geom.length) pieces.push({ ci, k, geom, area: geoArea(geom) }); } });
+    }
+    // chaque carreau compte pour son site le plus rapide, même s'il tombe dans un îlot absorbé au dessin
+    const has = new Set(pieces.map(p => p.ci + ":" + p.k));
+    for(const c of S.carr){ const k = S.comGroup[c.ci].res.src[c.node]; if(k >= 0 && has.has(c.ci + ":" + k)) c.k = k; }
+  }
+  const geoms = new Map();
+  for(const k of new Set(pieces.map(p => p.k))){
+    const gs = pieces.filter(p => p.k === k).map(p => p.geom);
+    const u = P ? P.union(gs[0], ...gs.slice(1)) : [].concat(...gs);
+    // supprime les interstices microscopiques (< 1 000 m²) laissés par l'arrondi des contours
+    geoms.set(k, u.filter(p => geoArea([p]) > 1000).map(p => p.filter((r, q) => !q || geoArea([[r]]) > 1000)));
+  }
+  S.sect = { pieces, geoms };
+}
+/* Indicateurs, par secteur et par couple commune × secteur (dépendent du coefficient de circulation) */
+function sectorStats(){
+  const co = coef(), T = c => ((S.per[c.k] ? S.per[c.k].time[c.node] : S.comGroup[c.ci].res.time[c.node]) + c.acc) * co;
+  const all = S.carr.filter(c => c.k >= 0).map(c => ({ k: c.k, ci: c.ci, pop: c.pop, t: T(c) }));
+  const by = S.communes.map(() => []); all.forEach(x => by[x.ci].push(x));
+  const pieces = S.sect.pieces.map(p => {
+    const cPop = by[p.ci].reduce((a, x) => a + x.pop, 0), st = weightedStats(by[p.ci].filter(x => x.k === p.k));
+    return { ...p, ...st, com: S.communes[p.ci], share: cPop ? st.pop / cPop : 0 };
+  }).filter(p => p.pop >= 1 || p.area > 0.02 * geoArea(p.com.contour.type === "Polygon" ? [p.com.contour.coordinates] : p.com.contour.coordinates));
+  const nb = new Map(); pieces.forEach(p => nb.set(p.ci, (nb.get(p.ci) || 0) + 1));
+  const total = weightedStats(all);
+  const rows = S.dest.items.map((d, k) => {
+    if(!isActive(k)) return null;
+    const pp = pieces.filter(p => p.k === k).sort((a, b) => b.pop - a.pop);
+    return { k, d, ...weightedStats(all.filter(x => x.k === k)), part: 0, area: geoArea(S.sect.geoms.get(k) || []) / 1e6,
+      coms: pp, shared: pp.filter(p => nb.get(p.ci) > 1).length };
+  }).filter(Boolean);
+  rows.forEach(r => r.part = total.pop ? r.pop / total.pop : 0);
+  return { rows, total, pieces };
+}
+const nf = (v, d = 0) => isFinite(v) ? v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–";
+const pc = v => isFinite(v) ? Math.round(v*100) + " %" : "–";
+const popNote = () => (S.ete ? "Population d'août estimée : résidents, résidences secondaires, campings et hôtels (INSEE). Taux de remplissage à régler dans Réglages. " : "") + popBase();
+const popBase = () => S.ete && S.carrRaw ? "" : S.carrRaw ? "Population INSEE (carreaux de 200 m), calée sur la population de chaque commune. Résidents à l'année, hors vacanciers."
+  : "Carroyage INSEE indisponible : population répartie uniformément dans chaque commune, chiffres approximatifs.";
+/* Recalcule et redessine les secteurs, seulement s'ils sont affichés */
+function refreshSectors(){
+  sectorsLayer.clearLayers();
+  const sheet = !$("sheet").classList.contains("hidden") && S.sheet === "sect";
+  if(!S.G || !S.carr || (S.mode !== "sect" && !sheet)) return;
+  if(S.sectMode === "com" && !S.per.length) S.sectMode = "fin";
+  try{ if(!S.sect) computeSectors(); S.sectStats = sectorStats(); S.sectErr = null; }
+  catch(e){ console.error(e); S.sect = S.sectStats = null; S.sectErr = e.message; }
+  if(S.mode === "sect"){
+    if(S.sect) S.sect.geoms.forEach((g, k) => sectorsLayer.addData({ type: "Feature", properties: { k }, geometry: { type: "MultiPolygon", coordinates: g } }));
+    drawLegend();
+  }
+  if(S.sheet === "sect") drawTable();
+}
+function drawSectorLegend(el){
+  const st = S.sectStats, rows = st ? st.rows : [];
+  if(S.sectErr){ el.innerHTML = `<p class="muted" style="color:var(--rouge)">Secteurs non calculés : ${esc(S.sectErr)}.</p>`; return; }
+  if(!st){ el.innerHTML = '<p class="muted">Calcul des secteurs…</p>'; return; }
+  const seg = (v, t, h) => `<button class="pill ${S.sectMode === v ? "on" : ""}" data-s="${v}" title="${h}">${t}</button>`;
+  el.innerHTML = `${scenarioChanged() ? '<p class="muted" style="margin:10px 0 0;color:var(--rouge)">Scénario en cours, différent du réseau réel.</p>' : ""}<div style="margin-top:10px">${popPills()}</div><div class="btnrow">${seg("fin", "Au plus rapide", "Limites au plus près des temps de trajet : une commune peut être partagée")}
+      ${S.per.length ? seg("com", "Par commune entière", "Chaque commune est rattachée en bloc au site qui minimise le temps moyen de ses habitants") : ""}</div>
+    <div class="sect-leg">${rows.slice(0, 12).map(r => `<div class="sect-row"><i style="background:${destColor(r.k)}"></i>
+      <span>${esc(shortName(r.d.nom))}${r.d.externe ? `<span class="tag">${esc(EXT())}</span>` : ""}</span>
+      <span class="t">${nf(r.pop)} hab. · ${fmtMin(r.mean)}</span></div>`).join("")}</div>
+    <div class="muted" style="margin-top:8px">Temps moyen sur le territoire : <b style="color:var(--encre)">${nf(st.total.mean/60, 1)} min</b> · ${pc(st.total.s10)} des habitants à moins de 10 min.<br>${popNote()}</div>
+    <div class="btnrow"><button class="pill" id="btn-sect-tab">Détail</button>
+      <button class="pill" id="btn-sect-geo" title="Polygones des secteurs avec leurs indicateurs, WGS84, pour QGIS">Exporter la carte (GeoJSON)</button>
+      <button class="pill" id="btn-sect-com" title="Une ligne par commune et par secteur, pour Excel">Communes par secteur (CSV)</button></div>`;
+  el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { S.sectMode = b.dataset.s; S.sect = null; refreshSectors(); });
+  $("btn-sect-tab").onclick = () => { S.sheet = "sect"; $("sheet").classList.remove("hidden"); $("btn-table").classList.add("on"); refreshSectors(); };
+  $("btn-sect-geo").onclick = exportSectorsGeoJSON; $("btn-sect-com").onclick = exportSectorsCommunes;
+}
+const sectSuffix = () => (S.base ? "scenario_" : "") + (S.ete ? "aout_" : "") + (S.sectMode === "com" ? "par_commune" : "au_plus_rapide") + "_" + new Date().toISOString().slice(0, 10);
+const min1 = s => isFinite(s) ? Math.round(s/6)/10 : null, csvN = (v, d = 1) => isFinite(v) ? v.toFixed(d).replace(".", ",") : "";
+const csvT = s => { s = String(s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function exportSectorsGeoJSON(){
+  const features = S.sectStats.rows.filter(r => S.sect.geoms.has(r.k)).map(r => ({ type: "Feature",
+    properties: { nom: r.d.nom, externe: r.d.externe ? "oui" : "non", limites: S.sectMode === "com" ? "communes entières" : "au plus rapide",
+      population: Math.round(r.pop), population_retenue: popType(), part_pop_pct: Math.round(r.part*1000)/10, surface_km2: Math.round(r.area*100)/100,
+      temps_moyen_min: min1(r.mean), temps_90pct_min: min1(r.p90), pop_moins_10min_pct: isFinite(r.s10) ? Math.round(r.s10*1000)/10 : null, pop_moins_15min_pct: isFinite(r.s15) ? Math.round(r.s15*1000)/10 : null,
+      nb_communes: r.coms.length, communes: r.coms.map(p => p.com.nom).join(", "), coef_circulation: coef(), couleur: destColor(r.k) },
+    geometry: { type: "MultiPolygon", coordinates: S.sect.geoms.get(r.k) } }));
+  download(`secteurs_${sectSuffix()}.geojson`, JSON.stringify({ type: "FeatureCollection", name: "secteurs", features }), "application/geo+json");
+}
+function exportSectorsCommunes(){
+  const lines = S.sectStats.pieces.slice().sort((a, b) => a.com.nom.localeCompare(b.com.nom, "fr") || b.pop - a.pop)
+    .map(p => [csvT(p.com.nom), p.com.code, csvT(S.dest.items[p.k].nom), Math.round(p.pop), csvN(p.share*100), csvN(p.area/1e6, 2), csvN(p.mean/60)].join(";"));
+  download(`communes_par_secteur_${sectSuffix()}.csv`, "\uFEFFcommune;code_insee;secteur;population;part_population_commune_pct;surface_km2;temps_moyen_min\n" + lines.join("\n"), "text/csv");
+}
+function exportSectorsTable(){
+  const lines = S.sectStats.rows.map(r => [csvT(r.d.nom), r.d.externe ? "oui" : "non", Math.round(r.pop), csvN(r.part*100), csvN(r.area, 2), r.coms.length, r.shared, csvN(r.mean/60), csvN(r.p90/60), csvN(r.s10*100), csvN(r.s15*100), csvT(r.coms.map(p => p.com.nom).join(", "))].join(";"));
+  download(`synthese_secteurs_${sectSuffix()}.csv`, "\uFEFFsecteur;externe;population;part_population_pct;surface_km2;nb_communes;dont_partagees;temps_moyen_min;temps_90pct_min;pop_moins_10min_pct;pop_moins_15min_pct;communes\n" + lines.join("\n"), "text/csv");
+}
+function drawSectorTable(){
+  const st = S.sectStats, T = $("tab");
+  if(!st){ T.tHead.innerHTML = ""; T.tBodies[0].innerHTML = `<tr><td>${S.sectErr ? "Secteurs non calculés : " + esc(S.sectErr) : "Calcul des secteurs…"}</td></tr>`; return; }
+  const cols = [["nom", "Secteur"], ["pop", S.ete ? "Population d'août" : "Population"], ["part", "Part"], ["area", "Surface"], ["nb", "Communes"], ["mean", "Temps moyen"], ["p90", "9 hab. sur 10 à moins de"], ["s10", "< 10 min"], ["s15", "< 15 min"]];
+  const val = (r, c) => c === "nom" ? r.d.nom : c === "nb" ? r.coms.length : r[c];
+  const { col, asc } = S.sortSect, rows = st.rows.slice().sort((a, b) => { const x = val(a, col), y = val(b, col); return (typeof x === "string" ? x.localeCompare(y, "fr") : (x || 0) - (y || 0)) * (asc ? 1 : -1); });
+  T.tHead.innerHTML = "<tr>" + cols.map(([c, t]) => `<th data-c="${c}">${t}${c === col ? (asc ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
+  T.tBodies[0].innerHTML = rows.map(r => `<tr data-k="${r.k}" title="${esc(r.coms.map(p => p.com.nom + (p.share < 0.995 ? " (" + pc(p.share) + ")" : "")).join(", "))}">
+    <td><span class="sect-row" style="display:inline-flex"><i style="background:${destColor(r.k)}"></i>${esc(r.d.nom)}</span>${r.d.externe ? `<span class="tag">${esc(EXT())}</span>` : ""}</td><td class="n">${nf(r.pop)}</td><td class="n">${pc(r.part)}</td><td class="n">${nf(r.area, 1)} km²</td>
+    <td class="n">${r.coms.length}${r.shared ? ` <span style="color:var(--gris)">dont ${r.shared} partagée${r.shared > 1 ? "s" : ""}</span>` : ""}</td><td class="n"><b>${isFinite(r.mean) ? nf(r.mean/60, 1) + " min" : "–"}</b></td><td class="n">${fmtMin(r.p90)}</td><td class="n">${pc(r.s10)}</td><td class="n">${pc(r.s15)}</td></tr>`).join("") +
+    `<tr class="tot"><td>Territoire</td><td class="n">${nf(st.total.pop)}</td><td class="n">100 %</td><td class="n">${nf(rows.reduce((a, r) => a + r.area, 0), 1)} km²</td><td class="n">${S.communes.length}</td><td class="n">${nf(st.total.mean/60, 1)} min</td><td class="n">${fmtMin(st.total.p90)}</td><td class="n">${pc(st.total.s10)}</td><td class="n">${pc(st.total.s15)}</td></tr>`;
+  T.tHead.querySelectorAll("th").forEach(th => th.onclick = () => { const c = th.dataset.c; S.sortSect = { col: c, asc: S.sortSect.col === c ? !S.sortSect.asc : c === "nom" }; drawTable(); });
+  T.tBodies[0].querySelectorAll("tr[data-k]").forEach(tr => tr.onclick = () => { const g = S.sect.geoms.get(+tr.dataset.k); if(!g) return;
+    map.fitBounds(L.geoJSON({ type: "MultiPolygon", coordinates: g }).getBounds(), { paddingTopLeft: [window.innerWidth > 860 ? 368 : 10, 10], paddingBottomRight: [20, window.innerHeight * 0.38 + 20] }); });
+}
+
+/* ================================================================
+   Population d'août : résidents + résidences secondaires + hébergements touristiques
+   ================================================================ */
+const LITS = { rs: 5, camping: 3, hotel: 2 };            // personnes par résidence secondaire, emplacement, chambre (coefficients usuels)
+const visitors = code => { const e = (CONFIG.ete || {})[code]; if(!e) return 0;
+  return e[0]*LITS.rs*S.tauxRS + (e[1]*LITS.camping + e[2]*LITS.hotel + e[3])*S.tauxHeb; };
+const popOf = c => c.population + (S.ete ? visitors(c.code) : 0);
+/* Les vacanciers sont répartis dans chaque commune comme les résidents, faute de localisation plus fine */
+function applyPop(){
+  if(!S.carr) return;
+  const f = S.communes.map(c => c.population ? popOf(c) / c.population : 1);
+  for(const c of S.carr) c.pop = c.popR * f[c.ci];
+}
+function setPop(ete){
+  S.ete = ete; applyPop(); S.sect = S.sectStats = null;
+  drawEte(); if(S.G){ computeTable(); refreshSectors(); drawPlan(); }
+}
+const popPills = () => CONFIG.ete ? `<div class="btnrow"><button class="pill ${S.ete ? "" : "on"}" data-pop="0">Résidents</button><button class="pill ${S.ete ? "on" : ""}" data-pop="1" title="Résidents + vacanciers estimés (résidences secondaires, campings, hôtels)">Population d'août</button></div>` : "";
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-pop]"); if(b) setPop(b.dataset.pop === "1"); });
+function drawEte(){
+  if(!CONFIG.ete){ $("bloc-ete").classList.add("hidden"); return; }
+  $("tx-rs-v").textContent = Math.round(S.tauxRS*100) + " %"; $("tx-heb-v").textContent = Math.round(S.tauxHeb*100) + " %";
+  if(!S.communes) return;
+  const r = S.communes.reduce((a, c) => a + c.population, 0), v = S.communes.reduce((a, c) => a + visitors(c.code), 0);
+  $("ete-total").textContent = `Soit environ ${nf(Math.round(v/100)*100)} vacanciers en plus des ${nf(r)} résidents.`;
+}
+[["tx-rs", "tauxRS"], ["tx-heb", "tauxHeb"]].forEach(([id, key]) => $(id).addEventListener("input", e => { S[key] = e.target.value/100; if(S.ete) setPop(true); else drawEte(); }));
+
+/* ================================================================
+   Scénarios : évaluation d'un réseau de sites, carreau par carreau
+   ================================================================ */
+/* Temps (s, circulation fluide) de chaque carreau vers un point ; null si le point est hors du réseau chargé */
+function timesTo(lat, lon){
+  const key = lat.toFixed(6) + "," + lon.toFixed(6);
+  if(!S.tCache.has(key)){
+    const sn = nearestNode(S.G, S.IX, lat, lon, 20);
+    let out = null;
+    if(sn.node >= 0 && sn.dist < 1500){ const t = dijkstra(S.G, [{ k: 0, node: sn.node }]).time; out = Float64Array.from(S.carr, c => t[c.node] + c.acc); }
+    S.tCache.set(key, out);
+  }
+  return S.tCache.get(key);
+}
+const codesOf = d => d.externe && d.communes_autorisees && d.communes_autorisees.length ? resolveCommunes(d.communes_autorisees, S.communes).codes : null;
+/* Meilleur site accessible pour chaque carreau : { t, k } (k = rang dans items, -1 si aucun) */
+function evalNet(items){
+  const N = S.carr.length, t = new Float64Array(N).fill(Infinity), k = new Int16Array(N).fill(-1);
+  items.forEach((d, i) => {
+    if(d.ferme) return;
+    const T = timesTo(d.lat, d.lon), codes = codesOf(d); if(!T) return;
+    const ok = S.communes.map(c => !codes || codes.has(c.code));
+    for(let q = 0; q < N; q++) if(T[q] < t[q] && ok[S.carr[q].ci]){ t[q] = T[q]; k[q] = i; }
+  });
+  return { t, k };
+}
+function netStats(ev, n){
+  const co = coef(), pop = new Array(n).fill(0), cs = S.communes.map(() => [0, 0]), list = [];
+  let gt10 = 0, gt15 = 0;
+  S.carr.forEach((c, q) => { const t = ev.t[q]*co; list.push({ t, pop: c.pop });
+    if(ev.k[q] >= 0){ pop[ev.k[q]] += c.pop; cs[c.ci][0] += c.pop*t; cs[c.ci][1] += c.pop; }
+    if(!(t <= 600)) gt10 += c.pop; if(!(t <= 900)) gt15 += c.pop; });
+  return { ...weightedStats(list), gt10, gt15, sites: pop, com: cs.map(([a, b]) => b ? a/b : NaN) };
+}
+const refItems = () => (S.base ? S.base.items.map(d => ({ ...d, ferme: d.externe && !S.baseExt })) : S.dest.items);
+
+function enterScenario(){
+  if(S.base || !S.G) return;
+  S.base = S.dest; S.baseExt = S.useExt; S.useExt = true;
+  S.dest = { type: S.base.type, items: S.base.items.map((d, i) => ({ ...JSON.parse(JSON.stringify(d)), ref: i, ferme: !!d.externe && !S.baseExt })) };
+  S.mode = "sect"; recomputeAll();
+}
+function exitScenario(){
+  if(!S.base) return;
+  S.dest = S.base; S.useExt = S.baseExt; S.base = null; S.adding = false; S.search = null; S.searchRun++;
+  searchLayer.clearLayers(); document.body.classList.remove("adding");
+  if(S.G) recomputeAll();
+}
+function resetScenario(){ exitScenario(); enterScenario(); }
+function addSite(lat, lon){
+  const ci = comIndexAt(lat, lon), n = S.dest.items.filter(d => d.nouveau).length + 1;
+  S.dest.items.push({ nom: `Nouveau site ${n}${ci >= 0 ? " (" + S.communes[ci].nom + ")" : ""}`, lat: +lat.toFixed(6), lon: +lon.toFixed(6), nouveau: true });
+  S.adding = false; document.body.classList.remove("adding"); clearSearch(); recomputeAll();
+}
+/* Ouvre un site voisin à une commune, dans le scénario */
+function testConvention(site, nom){
+  enterScenario(); S.planTab = "scen";
+  let d = S.dest.items.find(x => x.externe && x.lat === site.lat && x.lon === site.lon);
+  if(!d) S.dest.items.push(d = { nom: site.nom, lat: site.lat, lon: site.lon, externe: true, communes_autorisees: [] });
+  if(!d.communes_autorisees.includes(nom)) d.communes_autorisees.push(nom);
+  d.ferme = false; clearSearch(); recomputeAll(); $("plan").scrollTop = 0;
+}
+
+/* ================================================================
+   Recherche des meilleurs emplacements pour un site supplémentaire
+   ================================================================ */
+function clearSearch(){ S.search = null; S.searchRun++; searchLayer.clearLayers(); }
+async function searchSites(){
+  clearSearch(); const run = S.searchRun, R = S.raster, co = coef(), N = S.carr.length;
+  const cur = evalNet(S.dest.items).t, solve = makeForwardSolver({ n: S.G.n, fstart: S.G.start, fto: S.G.to, fc: S.G.c });   // graphe inversé
+  let maxT = 0; for(let q = 0; q < N; q++) if(isFinite(cur[q]) && cur[q] > maxT) maxT = cur[q];
+  if(!maxT) maxT = 3600;
+  const px = haversine(R.rowLat[0], R.colLng[0], R.rowLat[0], R.colLng[R.W-1]) / (R.W-1), done = new Set();
+  const test = (i, j) => {
+    const p = j*R.W + i; if(i < 0 || j < 0 || i >= R.W || j >= R.H || R.com[p] < 0) return null;
+    const sn = nearestNode(S.G, S.IXr, R.rowLat[j], R.colLng[i], 3); if(sn.node < 0 || sn.dist > 400 || done.has(sn.node)) return null;
+    done.add(sn.node); const T = solve(sn.node, maxT); let gain = 0, g15 = 0, capt = 0, sum = 0;
+    for(let q = 0; q < N; q++){ const c = S.carr[q], t = T[c.node] + c.acc, o = isFinite(cur[q]) ? cur[q] : maxT; sum += c.pop;
+      if(t < o){ gain += c.pop*(o-t); capt += c.pop; if(o*co > 900 && t*co <= 900) g15 += c.pop; } }
+    return { i, j, lat: S.G.lat[sn.node], lon: S.G.lon[sn.node], ci: R.com[p], gain: gain*co/sum, g15, capt };
+  };
+  const obj = S.searchObj, val = c => obj === "g15" ? c.g15 + c.gain/1e4 : c.gain;
+  const runAll = async (pts, a, b) => { const out = []; let last = performance.now();
+    for(let q = 0; q < pts.length; q++){ const r = test(pts[q][0], pts[q][1]); if(r) out.push(r);
+      if(performance.now() - last > 60){ const el = $("search-prog"); if(el) el.style.width = Math.round(100*(a + (b-a)*q/pts.length)) + "%"; await new Promise(s => setTimeout(s, 0)); if(run !== S.searchRun) return null; last = performance.now(); } }
+    return out; };
+  S.search = { busy: true }; drawPlan();
+  const step = Math.max(1, Math.round(1000/px)), grid = [];
+  for(let j = step >> 1; j < R.H; j += step) for(let i = step >> 1; i < R.W; i += step) grid.push([i, j]);
+  const all = await runAll(grid, 0, 0.6); if(!all) return;
+  // pistes distantes d'au moins 3 km, puis affinage à 250 m autour de chacune
+  const pick = (L, n) => { const out = []; for(const c of L.slice().sort((a, b) => val(b) - val(a))){ if(val(c) <= 0 || out.length >= n) break; if(out.every(o => haversine(o.lat, o.lon, c.lat, c.lon) > 3000)) out.push(c); } return out; };
+  const fine = [], s4 = Math.max(1, Math.round(250/px)), seeds = pick(all, 6);
+  for(const c of seeds) for(let b = -3; b <= 3; b++) for(let a = -3; a <= 3; a++) if(a || b) fine.push([c.i + a*s4, c.j + b*s4]);
+  const more = await runAll(fine, 0.6, 1); if(!more) return;
+  S.search = { best: pick(all.concat(more), 5), obj };
+  const top = Math.max(...all.map(val), 1e-9);
+  for(const c of all){ const v = val(c)/top; if(v > 0.15) L.circleMarker([c.lat, c.lon], { pane: "routes", radius: 3 + 6*v, stroke: false, fillColor: "#16191c", fillOpacity: 0.1 + 0.45*v, interactive: false }).addTo(searchLayer); }
+  S.search.best.forEach((c, i) => L.marker([c.lat, c.lon], { zIndexOffset: 700, keyboard: false, icon: L.divIcon({ className: "", html: `<div class="cand">${"ABCDE"[i]}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }) })
+    .on("click", () => addSite(c.lat, c.lon)).addTo(searchLayer));
+  drawPlan();
+}
+
+/* ================================================================
+   Valeur des conventions (toujours sur le réseau réel, pas sur le scénario)
+   ================================================================ */
+function conventionStats(){
+  const items = refItems().map(d => ({ ...d, ferme: false })), co = coef(), cur = evalNet(items).t, exist = [], poss = [];
+  const byCom = (tA, tB, keep) => { const m = S.communes.map(() => ({ pop: 0, a: 0, b: 0, win: 0, gain: 0, wa: 0 }));
+    S.carr.forEach((c, q) => { const a = tA[q]*co, b = Math.min(tA[q], tB[q])*co; if(!keep[c.ci] || !isFinite(a)) return;
+      const r = m[c.ci]; r.pop += c.pop; r.a += c.pop*a; r.b += c.pop*b; if(b < a){ r.win += c.pop; r.gain += c.pop*(a-b); r.wa += c.pop*a; } });
+    return m; };
+  const line = (site, r, ci) => ({ site, com: S.communes[ci], pop: r.pop, win: r.win, gain: r.gain, moy: r.win ? r.gain/r.win : 0, avant: r.a/r.pop, apres: r.b/r.pop, avantG: r.win ? r.wa/r.win : NaN });
+  items.forEach((d, i) => { const codes = codesOf(d); if(!codes) return;
+    const T = timesTo(d.lat, d.lon); if(!T) return;
+    const keep = S.communes.map(c => codes.has(c.code)), m = byCom(evalNet(items.filter((_, j) => j !== i)).t, T, keep);
+    const rows = m.map((r, ci) => keep[ci] && r.pop ? line(d, r, ci) : null).filter(Boolean).sort((a, b) => b.gain - a.gain);
+    exist.push({ d, rows, pop: rows.reduce((a, r) => a + r.pop, 0), win: rows.reduce((a, r) => a + r.win, 0), gain: rows.reduce((a, r) => a + r.gain, 0) });
+  });
+  const near = (a, b) => haversine(a.lat, a.lon, b.lat, b.lon) < 700, horsReseau = [];
+  const sites = items.filter(d => codesOf(d)).concat((CONFIG.voisins || []).filter(v => !items.some(d => near(d, v))));
+  for(const d of sites){ const T = timesTo(d.lat, d.lon); if(!T){ horsReseau.push(d.nom); continue; }
+    const codes = codesOf(d) || new Set(), keep = S.communes.map(c => !codes.has(c.code));
+    byCom(cur, T, keep).forEach((r, ci) => { if(r.win >= 20 && r.gain/r.win >= 60) poss.push(line(d, r, ci)); }); }
+  poss.sort((a, b) => b.gain - a.gain);
+  return { exist, poss, horsReseau };
+}
+
+/* ================================================================
+   Panneau Scénarios / Conventions
+   ================================================================ */
+const sgn = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d);
+const cls = (v, seuil) => Math.abs(v) < seuil ? "" : v < 0 ? "mieux" : "pire";
+function drawPlan(){
+  const el = $("plan"); if(el.classList.contains("hidden")) return;
+  const tab = (v, t) => `<button class="pill ${S.planTab === v ? "on" : ""}" data-t="${v}">${t}</button>`;
+  const head = `<div class="headrow"><h2>Réflexion sur le réseau</h2><button class="link" id="plan-close">Fermer</button></div>
+    <div class="btnrow">${tab("scen", "Scénario")}${tab("conv", "Conventions")}</div><div class="sep"></div>`;
+  let body;
+  if(!S.G || !S.carr) body = '<p class="muted">Le réseau routier est en cours de chargement…</p>';
+  else body = `<div class="lbl">Population prise en compte</div>${popPills()}${S.ete ? `<p class="muted" style="margin:6px 0 0">Estimation : résidences secondaires remplies à ${Math.round(S.tauxRS*100)} %, campings et hôtels à ${Math.round(S.tauxHeb*100)} %. Hypothèses modifiables dans Réglages.</p>` : ""}<div class="sep"></div>` +
+    (S.planTab === "conv" ? planConv() : planScen());
+  const top = el.scrollTop; el.innerHTML = head + body; el.scrollTop = top;
+  $("plan-close").onclick = () => togglePlan(false);
+  el.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { S.planTab = b.dataset.t; if(S.planTab === "scen") enterScenario(); el.scrollTop = 0; drawPlan(); });
+  const on = (id, fn) => { const b = $(id); if(b) b.onclick = fn; };
+  el.querySelectorAll("[data-open]").forEach(c => c.onchange = () => { S.dest.items[+c.dataset.open].ferme = !c.checked; clearSearch(); recomputeAll(); });
+  el.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { S.dest.items.splice(+b.dataset.del, 1); clearSearch(); recomputeAll(); });
+  el.querySelectorAll("[data-cand]").forEach(b => b.onclick = () => { const c = S.search.best[+b.dataset.cand]; addSite(c.lat, c.lon); });
+  el.querySelectorAll("[data-conv]").forEach(b => b.onclick = () => { const r = S.conv.poss[+b.dataset.conv]; testConvention(r.site, r.com.nom); });
+  on("scen-add", () => { S.adding = !S.adding; document.body.classList.toggle("adding", S.adding); drawPlan(); });
+  on("scen-reset", resetScenario); on("scen-csv", exportScenario); on("conv-csv", exportConventions); on("scen-search", searchSites);
+  on("scen-stop", () => { clearSearch(); drawPlan(); });
+  const so = $("search-obj"); if(so) so.onchange = () => { S.searchObj = so.value; };
+}
+function scenarioCompare(){
+  const ref = refItems(), a = netStats(evalNet(ref), ref.length), b = netStats(evalNet(S.dest.items), S.dest.items.length);
+  const sites = S.dest.items.map((d, i) => ({ d, i, avant: d.ref != null ? a.sites[d.ref] : 0, apres: b.sites[i] }));
+  const com = S.communes.map((c, ci) => ({ c, avant: a.com[ci], apres: b.com[ci], d: b.com[ci] - a.com[ci] }));
+  return { a, b, sites, com, change: scenarioChanged() };
+}
+function scenarioChanged(){
+  if(!S.base) return false;
+  const ref = refItems();
+  return S.dest.items.length !== ref.length || S.dest.items.some(d => { const o = d.ref != null && ref[d.ref];
+    return !o || !!d.ferme !== !!o.ferme || d.lat !== o.lat || d.lon !== o.lon || String(d.communes_autorisees) !== String(o.communes_autorisees); });
+}
+function planScen(){
+  if(!S.base) return "";
+  const X = S.cmp = scenarioCompare(), { a, b } = X;
+  const list = X.sites.map(({ d, i }) => `<div class="site-row"><label>${badge(i)}<input type="checkbox" data-open="${i}" ${d.ferme ? "" : "checked"} title="Site ouvert"><span class="${d.ferme ? "ferme" : ""}">${esc(shortName(d.nom))}${d.externe ? `<span class="tag">${esc(EXT())}</span>` : ""}</span></label>
+    ${d.ref == null ? `<button class="link" data-del="${i}">Retirer</button>` : ""}</div>`).join("");
+  const mn = v => nf(v/60, 1) + " min", row = (t, va, vb, f, seuil, df) => `<tr><td>${t}</td><td class="n">${f(va)}</td><td class="n"><b>${f(vb)}</b></td><td class="n ${cls(vb-va, seuil)}">${Math.abs(vb-va) < seuil || !isFinite(vb-va) ? "=" : df(vb-va)}</td></tr>`;
+  const hab = v => nf(Math.round(v)), dm = v => sgn(v/60, 1), dh = v => sgn(Math.round(v));
+  const chg = X.com.filter(r => Math.abs(r.d) >= 30).sort((p, q) => q.d - p.d), pire = chg.filter(r => r.d > 0).slice(0, 6), mieux = chg.filter(r => r.d < 0).reverse().slice(0, 6);
+  const coms = (t, L, c) => L.length ? `<div class="lbl" style="margin-top:12px">${t}</div>${L.map(r => `<div class="step" style="grid-template-columns:1fr auto;padding:2px 0"><span>${esc(r.c.nom)}</span><span class="t">${nf(r.avant/60)} → ${nf(r.apres/60)} min <b class="${c}">${sgn(r.d/60, 1)}</b></span></div>`).join("")}` : "";
+  const se = S.search;
+  const search = se && se.busy ? `<div class="prog"><i id="search-prog" style="width:0"></i></div><div class="muted">Essai de plusieurs centaines d'emplacements… <button class="link" id="scen-stop">Arrêter</button></div>`
+    : se ? (se.best.length ? se.best.map((c, i) => `<div class="cand-row"><span class="cand">${"ABCDE"[i]}</span><span>${esc(S.communes[c.ci].nom)}<br><span class="muted">${sgn(-c.gain/60, 1)} min en moyenne · ${nf(c.capt)} hab. plus proches${c.g15 >= 1 ? ` · ${nf(c.g15)} repassent sous 15 min` : ""}</span></span><button class="pill" data-cand="${i}">Tester</button></div>`).join("") +
+      '<p class="muted" style="margin:6px 0 0">Les ronds noirs montrent l\'intérêt de chaque secteur. Seul le temps de trajet est pris en compte : ni foncier, ni urbanisme, ni zones inondables.</p>' : '<p class="muted">Aucun emplacement n\'améliore cet objectif.</p>') : "";
+  return `<div class="lbl">Sites</div>${list}
+    <p class="muted" style="margin:6px 0 0">Décochez un site pour le fermer, faites glisser son marqueur pour le déplacer. Le réseau réel n'est pas modifié.</p>
+    <div class="btnrow"><button class="pill ${S.adding ? "on" : ""}" id="scen-add">${S.adding ? "Cliquez sur la carte…" : "Ajouter un site"}</button><button class="pill" id="scen-reset" ${X.change ? "" : "disabled"}>Revenir au réseau actuel</button></div>
+    <div class="sep"></div><div class="lbl">Meilleurs emplacements pour un site de plus</div>
+    <div class="srow"><select id="search-obj"><option value="gain" ${S.searchObj === "gain" ? "selected" : ""}>Réduire le temps moyen</option><option value="g15" ${S.searchObj === "g15" ? "selected" : ""}>Réduire les plus de 15 min</option></select><button class="pill" id="scen-search" ${se && se.busy ? "disabled" : ""}>Chercher</button></div>${search}
+    <div class="sep"></div><div class="lbl">Aujourd'hui et scénario</div>
+    <table class="cmp"><thead><tr><th></th><th>Aujourd'hui</th><th>Scénario</th><th>Écart</th></tr></thead><tbody>
+      ${row("Temps moyen", a.mean, b.mean, mn, 3, dm)}${row("9 hab. sur 10 à moins de", a.p90, b.p90, mn, 3, dm)}${row("Hab. à plus de 10 min", a.gt10, b.gt10, hab, 1, dh)}${row("Hab. à plus de 15 min", a.gt15, b.gt15, hab, 1, dh)}</tbody></table>
+    <table class="cmp" style="margin-top:8px"><thead><tr><th>Habitants par site</th><th>Aujourd'hui</th><th>Scénario</th><th>Écart</th></tr></thead><tbody>
+      ${X.sites.map(s => `<tr><td>${esc(shortName(s.d.nom))}</td><td class="n">${s.d.ref == null ? "–" : hab(s.avant)}</td><td class="n"><b>${s.d.ferme ? "fermé" : hab(s.apres)}</b></td><td class="n">${Math.abs(s.apres-s.avant) < 1 ? "=" : dh(s.apres-s.avant)}</td></tr>`).join("")}</tbody></table>
+    ${coms("Communes qui s'éloignent le plus", pire, "pire")}${coms("Communes qui gagnent le plus", mieux, "mieux")}
+    <div class="btnrow" style="margin-top:12px"><button class="pill" id="scen-csv">Exporter la comparaison (CSV)</button></div>`;
+}
+function planConv(){
+  const C = S.conv = conventionStats(), m1 = v => nf(v/60, 1);
+  const ex = C.exist.map(e => `<div class="place" style="font-size:14.5px;margin-top:8px">${esc(shortName(e.d.nom))}</div>
+    <p class="muted" style="margin:2px 0 4px">${nf(e.pop)} habitants couverts, dont ${nf(e.win)} pour qui c'est le site le plus rapide : <b style="color:var(--encre)">${m1(e.win ? e.gain/e.win : 0)} min gagnées</b> par trajet aller en moyenne.</p>
+    <table class="cmp"><thead><tr><th>Commune</th><th>Hab.</th><th>Sans</th><th>Avec</th><th>Gain</th></tr></thead><tbody>${e.rows.map(r => `<tr><td>${esc(r.com.nom)}</td><td class="n">${nf(r.pop)}</td><td class="n">${m1(r.avant)}</td><td class="n">${m1(r.apres)}</td><td class="n mieux">${r.avant-r.apres < 3 ? "=" : "−" + m1(r.avant-r.apres)}</td></tr>`).join("")}</tbody></table>`).join("");
+  const po = C.poss.slice(0, 12).map((r, i) => `<div class="cand-row"><span style="flex:1">${esc(r.com.nom)} → ${esc(shortName(r.site.nom))}<br><span class="muted">${nf(r.win)} hab. sur ${nf(r.pop)} gagneraient ${m1(r.moy)} min (${m1(r.avantG)} → ${m1(r.avantG-r.moy)})${r.site.gestionnaire ? " · " + esc(r.site.gestionnaire) : ""}</span></span><button class="pill" data-conv="${i}">Tester</button></div>`).join("");
+  return `<div class="lbl">Conventions actuelles</div>${ex || '<p class="muted">Aucune convention limitée à certaines communes.</p>'}
+    <div class="sep"></div><div class="lbl">Nouvelles conventions utiles</div>
+    <p class="muted" style="margin:2px 0 4px">Communes sans accès aujourd'hui, classées par temps total gagné (habitants × minutes). Seuil : 20 habitants et 1 min.</p>${po || '<p class="muted">Aucune piste au-dessus du seuil.</p>'}
+    ${C.horsReseau.length ? `<p class="muted" style="color:var(--rouge)">Hors du réseau chargé, non étudiées : ${esc(C.horsReseau.map(shortName).join(", "))}. Rechargez depuis OSM dans Réglages.</p>` : ""}
+    <div class="btnrow" style="margin-top:12px"><button class="pill" id="conv-csv">Exporter les conventions (CSV)</button></div>`;
+}
+const popType = () => S.ete ? "août (estimation)" : "résidents";
+const today = () => new Date().toISOString().slice(0, 10);
+function exportScenario(){
+  const { a, b, sites, com } = S.cmp, m = v => csvN(v/60), L = [["type", "nom", "aujourd_hui", "scenario", "ecart", "unite"]];
+  const add = (t, n, x, y, f, u) => L.push([t, csvT(n), f(x), f(y), f(y-x), u]), h = v => csvN(v, 0);
+  L.push(["hypothese", "population", popType(), popType(), "", ""], ["hypothese", "coef_circulation", csvN(coef(), 2), csvN(coef(), 2), "", ""]);
+  add("territoire", "temps moyen", a.mean, b.mean, m, "min"); add("territoire", "9 habitants sur 10 à moins de", a.p90, b.p90, m, "min");
+  add("territoire", "habitants à plus de 10 min", a.gt10, b.gt10, h, "hab"); add("territoire", "habitants à plus de 15 min", a.gt15, b.gt15, h, "hab");
+  sites.forEach(s => add("site" + (s.d.ferme ? " fermé" : s.d.ref == null ? " ajouté" : ""), s.d.nom, s.avant, s.apres, h, "hab"));
+  com.slice().sort((p, q) => p.c.nom.localeCompare(q.c.nom, "fr")).forEach(r => add("commune", r.c.nom, r.avant, r.apres, m, "min"));
+  download(`scenario_${today()}.csv`, "\uFEFF" + L.map(r => r.join(";")).join("\n"), "text/csv");
+}
+function exportConventions(){
+  const m = v => csvN(v/60), f = (t, r) => [t, csvT(r.com.nom), r.com.code, csvT(r.site.nom), Math.round(r.pop), Math.round(r.win), m(r.avant), m(r.apres), m(r.moy), csvN(r.gain/3600, 0), popType()].join(";");
+  const L = S.conv.exist.flatMap(e => e.rows.map(r => f("actuelle", r))).concat(S.conv.poss.map(r => f("possible", r)));
+  download(`conventions_${today()}.csv`, "\uFEFFconvention;commune;code_insee;decheterie;population_commune;habitants_gagnants;temps_moyen_sans_min;temps_moyen_avec_min;gain_moyen_gagnants_min;gain_total_heures_par_trajet;population_retenue\n" + L.join("\n"), "text/csv");
+}
+function togglePlan(show){
+  $("plan").classList.toggle("hidden", !show); $("btn-plan").classList.toggle("on", show);
+  if(show){ $("settings").classList.add("hidden"); $("btn-settings").classList.remove("on"); if(S.G) fitTerritory(); if(S.planTab === "scen") enterScenario(); drawPlan(); } else exitScenario();
+}
+$("btn-plan").addEventListener("click", () => togglePlan($("plan").classList.contains("hidden")));
+
+/* ================================================================
    Équipements
    ================================================================ */
 function drawDestMarkers(){
   destLayer.clearLayers(); S.destMarkers = [];
   S.dest.items.forEach((d, i) => {
-    const m = L.marker([d.lat, d.lon], { draggable: S.editMode, zIndexOffset: 500, keyboard: false,
+    const m = L.marker([d.lat, d.lon], { draggable: S.editMode || !!S.base, zIndexOffset: 500, keyboard: false,
       icon: L.divIcon({ className: "", html: `<div class="dmark ${S.editMode ? "edit" : ""} ${d.externe ? "ext" : ""} ${isActive(i) ? "" : "off"}" style="background:${destColor(i)};--c:${destColor(i)}" title="${d.externe ? esc(EXT()) : ""}">${i+1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }) });
     m.bindTooltip(esc(shortName(d.nom)), { permanent: S.dest.items.length <= 6, direction: "right", offset: [12, 0], className: "tt-dark" });
-    m.on("dragend", () => { const p = m.getLatLng(); d.lat = +p.lat.toFixed(6); d.lon = +p.lng.toFixed(6); saveDest(); recomputeAll(); });
+    m.on("dragend", () => { const p = m.getLatLng(); d.lat = +p.lat.toFixed(6); d.lon = +p.lng.toFixed(6); saveDest(); if(S.base) clearSearch(); recomputeAll(); });
     m.addTo(destLayer); S.destMarkers.push(m);
   });
 }
@@ -1118,7 +1785,7 @@ function drawDestList(){
   el.innerHTML = S.dest.items.length > 40 ? `<div class="muted">${S.dest.items.length} ${plural(S.dest.type)} chargé(e)s.</div>` :
     S.dest.items.map((d, i) => `<div class="eqitem">${badge(i)}<input type="text" data-i="${i}" value="${esc(d.nom)}">${d.externe ? `<span class="tag" style="margin:0">${esc(EXT())}</span>` : ""}</div>` +
       (d.externe && d.communes_autorisees && d.communes_autorisees.length ? `<div class="muted" style="margin:0 0 6px 27px">Accès réservé : ${esc(d.communes_autorisees.join(", "))}</div>` : "")).join("");
-  el.querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => { S.dest.items[+inp.dataset.i].nom = inp.value; saveDest(); drawDestMarkers(); drawChips(); computeTable(); updatePoint(false); }));
+  el.querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => { S.dest.items[+inp.dataset.i].nom = inp.value; saveDest(); drawDestMarkers(); drawChips(); computeTable(); updatePoint(false); refreshSectors(); }));
 }
 $("eq-type").addEventListener("change", e => { S.dest.type = e.target.value.trim() || "équipement"; saveDest(); drawDestMarkers(); drawChips(); computeTable(); updatePoint(false); });
 $("btn-edit").addEventListener("click", () => {
@@ -1128,10 +1795,12 @@ $("btn-edit").addEventListener("click", () => {
 });
 $("btn-reset-dest").addEventListener("click", () => {
   if(!confirm("Revenir aux équipements par défaut ? Les positions ajustées seront perdues.")) return;
+  if(S.base) togglePlan(false);
   S.dest = JSON.parse(JSON.stringify(DEFAULT_DEST)); saveDest(); recomputeAll();
 });
 $("file-dest").addEventListener("change", async e => {
   const f = e.target.files[0]; if(!f) return; e.target.value = "";
+  if(S.base) togglePlan(false);
   try{
     const txt = await f.text();
     const items = /\.(geo)?json$/i.test(f.name) ? parseDestGeoJSON(JSON.parse(txt)) : parseDestCSV(txt);
@@ -1159,7 +1828,7 @@ function computeTable(){
     const t = sn.node >= 0 ? (G0.time[sn.node] + acc) * k : Infinity;
     const iNear = sn.node >= 0 ? G0.src[sn.node] : -1;
     const per = S.per.map((r, i) => r && sn.node >= 0 ? (canUse(i, ci) ? (r.time[sn.node] + acc) * k : NaN) : Infinity);
-    return { nom: c.nom, code: c.code, pop: c.population, t, near: iNear >= 0 ? S.dest.items[iNear].nom : "–", per, lat: la, lon: lo };
+    return { nom: c.nom, code: c.code, pop: popOf(c), t, near: iNear >= 0 ? S.dest.items[iNear].nom : "–", per, lat: la, lon: lo };
   });
   let P = 0, p10 = 0, p15 = 0, sum = 0;
   for(const r of S.tabRows){ if(!isFinite(r.t)) continue; P += r.pop; sum += r.pop * r.t; if(r.t <= 600) p10 += r.pop; if(r.t <= 900) p15 += r.pop; }
@@ -1169,14 +1838,16 @@ function computeTable(){
   drawTable();
 }
 function drawTable(){
-  const cols = [["nom", "Commune"], ["pop", "Population"], ["near", "Le plus proche"], ["t", "Temps"]]
+  $("sheet").querySelectorAll("[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === S.sheet));
+  if(S.sheet === "sect"){ drawSectorTable(); return; }
+  const cols = [["nom", "Commune"], ["pop", S.ete ? "Population d'août" : "Population"], ["near", "Le plus proche"], ["t", "Temps"]]
     .concat(S.per.length <= 6 ? S.per.map((r, i) => r ? ["p" + i, shortName(S.dest.items[i].nom)] : null).filter(Boolean) : []);
   const val = (r, c) => { const v = /^p\d+$/.test(c) ? r.per[+c.slice(1)] : r[c]; return Number.isNaN(v) ? Infinity : v; };
   const { col, asc } = S.sort;
   const rows = S.tabRows.slice().sort((a, b) => { const x = val(a, col), y = val(b, col);
     return (typeof x === "string" ? x.localeCompare(y, "fr") : x - y) * (asc ? 1 : -1); });
   $("tab").tHead.innerHTML = "<tr>" + cols.map(([c, t]) => `<th data-c="${c}">${esc(t)}${c === col ? (asc ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>";
-  $("tab").tBodies[0].innerHTML = rows.map(r => `<tr data-la="${r.lat}" data-lo="${r.lon}" data-n="${esc(r.nom)}"><td>${esc(r.nom)}</td><td class="n">${r.pop.toLocaleString("fr-FR")}</td><td>${esc(r.near)}</td><td class="n"><b>${fmtMin(r.t)}</b></td>` +
+  $("tab").tBodies[0].innerHTML = rows.map(r => `<tr data-la="${r.lat}" data-lo="${r.lon}" data-n="${esc(r.nom)}"><td>${esc(r.nom)}</td><td class="n">${nf(r.pop)}</td><td>${esc(r.near)}</td><td class="n"><b>${fmtMin(r.t)}</b></td>` +
     (S.per.length <= 6 ? r.per.map((t, i) => S.per[i] ? (Number.isNaN(t) ? '<td class="n" style="color:var(--gris2)" title="Pas de convention">sans conv.</td>' : `<td class="n">${fmtMin(t)}</td>`) : "").join("") : "") + "</tr>").join("");
   $("tab").tHead.querySelectorAll("th").forEach(th => th.onclick = () => {
     const c = th.dataset.c; S.sort = { col: c, asc: S.sort.col === c ? !S.sort.asc : true }; drawTable(); });
@@ -1184,13 +1855,15 @@ function drawTable(){
     const ll = [+tr.dataset.la, +tr.dataset.lo]; S.startLabel = tr.dataset.n + " (centre)";
     startMarker.setLatLng(ll); map.panTo(ll); updatePoint(true); updateHash(); });
 }
-$("btn-table").addEventListener("click", () => { const on = $("sheet").classList.toggle("hidden") === false; $("btn-table").classList.toggle("on", on); });
+$("btn-table").addEventListener("click", () => { const on = $("sheet").classList.toggle("hidden") === false; $("btn-table").classList.toggle("on", on); refreshSectors(); });
+$("sheet").querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { S.sheet = b.dataset.v; drawTable(); refreshSectors(); }));
 $("btn-close-sheet").addEventListener("click", () => { $("sheet").classList.add("hidden"); $("btn-table").classList.remove("on"); });
 $("btn-export-tab").addEventListener("click", () => {
+  if(S.sheet === "sect"){ if(S.sectStats) exportSectorsTable(); return; }
   if(!S.tabRows.length) return;
   const keep = S.per.map((r, i) => !!r);
   const head = ["commune", "code_insee", "population", "plus_proche", "temps_min"].concat(S.per.map((_, i) => "min_" + S.dest.items[i].nom.replace(/[;\s]+/g, "_")).filter((_, i) => keep[i]));
-  const lines = S.tabRows.map(r => [r.nom, r.code, r.pop, r.near, isFinite(r.t) ? (r.t/60).toFixed(1).replace(".", ",") : ""]
+  const lines = S.tabRows.map(r => [r.nom, r.code, Math.round(r.pop), r.near, isFinite(r.t) ? (r.t/60).toFixed(1).replace(".", ",") : ""]
     .concat(r.per.filter((_, i) => keep[i]).map(t => Number.isNaN(t) ? "sans convention" : isFinite(t) ? (t/60).toFixed(1).replace(".", ",") : "")).join(";"));
   download("temps_acces_par_commune.csv", "\uFEFF" + head.join(";") + "\n" + lines.join("\n"), "text/csv");
 });
@@ -1198,10 +1871,10 @@ $("btn-export-tab").addEventListener("click", () => {
 /* ================================================================
    Réglages
    ================================================================ */
-$("btn-settings").addEventListener("click", () => { const on = $("settings").classList.toggle("hidden") === false; $("btn-settings").classList.toggle("on", on); });
+$("btn-settings").addEventListener("click", () => { const on = $("settings").classList.toggle("hidden") === false; $("btn-settings").classList.toggle("on", on); if(on && !$("plan").classList.contains("hidden")) togglePlan(false); });
 $("btn-close-settings").addEventListener("click", () => { $("settings").classList.add("hidden"); $("btn-settings").classList.remove("on"); });
-$("coef").addEventListener("change", () => { computeTable(); updatePoint(true); });
-$("opacity").addEventListener("input", e => S.overlay && S.overlay.setOpacity(e.target.value/100));
+$("coef").addEventListener("change", () => { computeTable(); updatePoint(true); refreshSectors(); if(S.base) clearSearch(); drawPlan(); });
+$("opacity").addEventListener("input", e => { if(S.overlay) S.overlay.setOpacity(e.target.value/100); sectorsLayer.setStyle({ fillOpacity: e.target.value/100*0.9 }); });
 $("chk-smooth").addEventListener("change", () => { drawLegend(); renderRaster(); });
 $("chk-contours").addEventListener("change", renderRaster);
 $("chk-allroutes").addEventListener("change", () => updatePoint(false));
@@ -1243,7 +1916,7 @@ function download(name, content, type){
 $("btn-save").addEventListener("click", () => {
   const n = S.net, r6 = v => Math.round(v * 1e6) / 1e6;
   const out = { format: "ncpa-reseau-v1", profil: CONFIG.profil, date: new Date().toISOString().slice(0, 10), communes: S.communes,
-    lat: n.lat.map(r6), lon: n.lon.map(r6), ea: n.ea, eb: n.eb, len: n.len, cost: n.cost, dir: n.dir };
+    lat: n.lat.map(r6), lon: n.lon.map(r6), ea: n.ea, eb: n.eb, len: n.len, cost: n.cost, dir: n.dir, carreaux: S.carrRaw || undefined };
   download(`reseau_${CONFIG.profil}_${out.date}.json`, JSON.stringify(out), "application/json");
 });
 $("file-net").addEventListener("change", async e => {
@@ -1253,7 +1926,7 @@ $("file-net").addEventListener("change", async e => {
     const j = JSON.parse(await f.text());
     if(j.format !== "ncpa-reseau-v1") throw new Error("ce fichier n'est pas un réseau enregistré par cet outil");
     if(j.profil && j.profil !== CONFIG.profil) throw new Error(`ce réseau a été enregistré pour le profil « ${j.profil} », pas « ${CONFIG.profil} »`);
-    installData(j.communes, j, `Réseau du ${j.date} ouvert`);
+    installData(j.communes, j, `Réseau du ${j.date} ouvert`, j.carreaux);
   }catch(err){ setLoading("Ouverture impossible : " + esc(err.message), true); }
 });
 $("btn-reload").addEventListener("click", loadFromInternet);
@@ -1265,7 +1938,7 @@ $("note-eq").textContent = CONFIG.note_equipements || "";
 $("note-temps").textContent = "Temps théoriques calculés sur le réseau OpenStreetMap " + PROFIL.libelle +
   (PROFIL.coef_trafic ? ", sans trafic réel ni temps de stationnement." : ", à vitesse constante.");
 if(!PROFIL.coef_trafic) $("row-coef").classList.add("hidden");
-drawDestList(); drawChips();
+drawDestList(); drawChips(); drawEte();
 loadFromInternet();
 })(); }
 </script>
