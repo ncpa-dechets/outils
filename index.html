@@ -95,7 +95,7 @@ footer p{max-width:var(--large);margin:0 auto;padding:20px var(--marge);font-siz
 </header>
 
 <!-- Ajouter un outil : copier un <li> dans la bonne étape.
-     data-eq   équipements concernés (bacs aerienne pdr enterree cartons)
+     data-eq   équipements concernés (bacs aerienne pdr enterree cartons decheterie)
      data-mots mots de recherche absents du nom et de la description -->
 <main>
   <div class="filtres" role="group" aria-labelledby="titre-filtres">
@@ -105,6 +105,7 @@ footer p{max-width:var(--large);margin:0 auto;padding:20px var(--marge);font-siz
     <button type="button" class="objet" data-eq="enterree" aria-pressed="false"><b>Colonnes enterrées</b> <small></small></button>
     <button type="button" class="objet" data-eq="cartons" aria-pressed="false"><b>Cabanes à cartons</b> <small></small></button>
     <button type="button" class="objet" data-eq="bacs" aria-pressed="false"><b>Bacs individuels</b> <small></small></button>
+    <button type="button" class="objet" data-eq="decheterie" aria-pressed="false"><b>Déchèteries</b> <small></small></button>
   </div>
 
   <div class="etat">
@@ -117,6 +118,7 @@ footer p{max-width:var(--large);margin:0 auto;padding:20px var(--marge);font-siz
     <h2>Dimensionner et implanter</h2>
     <ul>
       <li class="outil" data-eq="enterree" data-mots="pav population foyers habitants volume calcul"><a href="dimensionnement-pav-enterres.html"><b>Dimensionnement des PAV enterrés</b> <span>Nombre de colonnes à prévoir par site, selon la population desservie.</span></a></li>
+      <li class="outil" data-eq="decheterie" data-mots="isochrones carte trajet itinéraire voiture secteurs desserte zones simulateur scénario fermeture emplacement convention été août population geojson csv"><a href="acces-decheteries-ncpa.html"><b>Accès aux déchèteries</b> <span>Temps de trajet, secteurs de desserte et scénarios : fermer, déplacer ou ajouter un site.</span></a></li>
       <li class="outil" data-eq="enterree cartons" data-mots="pav fouille carte geojson sulo cuvelage terrassement"><a href="implantation-pav.html"><b>Implantation des colonnes enterrées</b> <span>Emprise de la fouille et calage sur le cadastre, aussi pour les cabanes à cartons.</span></a></li>
       <li class="outil" data-eq="pdr aerienne cartons" data-mots="cadastre ign carte borne à verre excel dt-dict"><a href="outil_implantation_dalles.html"><b>Implantation des dalles béton</b> <span>Pose des dalles sur photo aérienne et fiches d'implantation cotées.</span></a></li>
       <li class="outil" data-eq="enterree pdr cartons" data-mots="électricité assainissement dt-dict carte cadastre travaux"><a href="https://ncpa-dechets.github.io/visualiseur-reseaux/"><b>Réseaux souterrains</b> <span>Électricité, gaz et assainissement sur fond de carte, à consulter avant travaux.</span></a></li>
