@@ -86,6 +86,11 @@ main.haut2{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}.conf{display:grid;
 <label class="chk"><input type="checkbox" id="cSil" checked> Personnage de 1,75 m</label>
 <label class="chk"><input type="checkbox" id="cOmb"> Ombres du soleil</label>
 <label class="chk"><input type="checkbox" id="cNum"> Numéros des colonnes sur le plan</label>
+<h2>Réalité augmentée</h2>
+<div class="row s"><label for="raNom">Nom du site</label><input type="text" id="raNom" maxlength="60" placeholder="Heuland, rue de l’Église" autocomplete="off" style="padding:6px 8px;border:1px solid var(--bord);border-radius:6px"></div>
+<label class="chk" id="raLieuL" hidden><input type="checkbox" id="raLieu" checked><span>Joindre l’emplacement posé sur la carte (<span id="raCoord"></span>)</span></label>
+<div class="btns"><button id="raExp">Exporter (.glb)</button></div>
+<div class="note">Pour voir ces colonnes sur place, à taille réelle, avec un téléphone. Le fichier déposé en ligne est public.</div><div class="note" id="raMsg" role="status" hidden></div>
 <h2>Export</h2><div class="btns"><button class="prim" id="planche">Planche 3D + plan (PNG)</button><button id="planAer">Plan sur photo aérienne</button><button id="capture">Vue 3D seule</button><button id="raz">Tout réinitialiser</button></div>
 <div class="note" data-fam="aer">Cotes : cadre de réponse technique Astech (marché 0426004), tolérance annoncée de ± 2 %. Position des orifices emballages estimée.</div><div class="note" data-fam="ent" hidden>Cotes : cadre de réponse technique SULO (marché 0425007) et fiche technique Iceberg Novum. Galbe de la borne relevé sur la coupe du constructeur.</div>
 </aside><main id="zone"><div id="v3d"><div id="carte" hidden></div><div id="etiqs"><svg id="fils"></svg></div><div id="bandeau" hidden>Clique sur la carte à l’endroit où poser les colonnes</div><div id="msgCarte" hidden></div><div class="haut"><div class="mode"><button id="mMaq" class="on">Maquette</button><button id="mAer">Vue aérienne</button></div><div class="vuesC" id="vuesC" hidden><button data-c="dessus">Dessus</button><button data-c="iso" class="on">Isométrique</button><button data-c="3d">3D</button></div><div class="vues" id="vuesM"><button data-v="34">3/4</button><button data-v="face">Face</button><button data-v="arriere">Arrière</button><button data-v="cote">Côté</button><button data-v="dessus">Dessus</button><button data-v="pieton">Vue piéton</button></div></div></div><div id="plan"></div></main></div>
@@ -2227,9 +2232,9 @@ function majCarte3D() {
   placerSurCarte();
 }
 /* Position, marqueurs et étiquettes */
-let mkCols = [], colGlisse = -1;
+let mkCols = [], colGlisse = -1, raPret = false;
 function placerSurCarte() {
-  $('blocLieu').hidden = !lieu; if (lieu) { $('ang').value = lieu.angle; $('angV').textContent = Math.round(lieu.angle) + '°'; $('coord').textContent = `Centre : ${lieu.lat.toFixed(6)}, ${lieu.lng.toFixed(6)}`; }
+  if (raPret) majRA(); $('blocLieu').hidden = !lieu; if (lieu) { $('ang').value = lieu.angle; $('angV').textContent = Math.round(lieu.angle) + '°'; $('coord').textContent = `Centre : ${lieu.lat.toFixed(6)}, ${lieu.lng.toFixed(6)}`; }
   $('bPoser').textContent = lieu ? 'Changer d’emplacement' : 'Poser les colonnes sur la carte';
   if (!MAP) return;
   const vis = !!lieu;
@@ -2705,7 +2710,7 @@ function majCommandes() {
   $('hDeg').textContent = ENT() ? 'Dégagements et sol' : 'Dégagements et dalle';
   for (const k of ['pas', 'pasR', 'parRang', 'dav', 'dar', 'deb']) { $(k).value = impl[k]; $(k + 'V').textContent = k === 'parRang' ? impl[k] : nb(impl[k]) + ' m'; }
   for (const [id, k] of [['cDeg', 'deg'], ['cSil', 'sil'], ['cNum', 'num'], ['eP', 'pedale'], ['eL', 'lecteur'], ['eT', 'titre']]) $(id).checked = !!impl[k];
-  $('eRal').value = impl.ral || '7016'; $('eSol').value = impl.sol || ''; $('etiq').value = impl.etiq; $('tEt').value = impl.tailleEt * 100; majTaille(); listeCols(); listePhotos();
+  $('eRal').value = impl.ral || '7016'; $('eSol').value = impl.sol || ''; $('etiq').value = impl.etiq; $('tEt').value = impl.tailleEt * 100; majTaille(); listeCols(); listePhotos(); if (raPret) majRA();
   document.title = 'Implantation 3D de colonnes ' + adjFam(2) + ' — NCPA';
 }
 async function volet(fam) {
@@ -2737,6 +2742,87 @@ async function planAerien() {
 }
 $('planAer').onclick = async () => { if (!lieu || !MAP) { basculer(true); if (!lieu) return; await new Promise(r => MAP.loaded() ? r() : MAP.once('idle', r)); } if (!aerien) basculer(true); planAerien(); };
 { let f = 'aer'; try { f = localStorage.getItem(CLE_FAM) === 'ent' ? 'ent' : 'aer'; } catch (e) { /* idem */ } if (f === 'ent') { FAM = 'ent'; CLE_IMPL = CLES.ent; HB = 0; for (const k in impl) delete impl[k]; Object.assign(impl, lireReglages('ent')); } majCommandes(); }
+
+/* ===================== RÉALITÉ AUGMENTÉE =====================
+   Export de l'implantation en .glb (glTF 2.0, à l'échelle 1), pour la page colonnes-ra du même dépôt.
+   Seuls les colonnes et le sol sont exportés, sans personnage, cotes ni dégagements. Origine : centre de l'emprise, au niveau du sol. */
+const RA_PAGE = /^https?:$/.test(location.protocol) ? new URL('colonnes-ra/', location.href).href : 'https://ncpa-dechets.github.io/outils/colonnes-ra/';
+const RA_DEPOT = 'https://github.com/ncpa-dechets/outils/upload/main/colonnes-ra/sites';
+const nomFichierRA = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+
+/* Écrit un groupe three.js (maillages et MeshStandardMaterial) dans un fichier .glb */
+async function versGlb(racine, nom, extras) {
+  const J = {asset:{version:'2.0', generator:'NCPA implantation de colonnes'}, scene:0, scenes:[{name:nom, nodes:[], extras}], nodes:[], meshes:[], materials:[], accessors:[], bufferViews:[], buffers:[]};
+  const bouts = []; let taille = 0;
+  const vueBin = (o, cible) => { const b = new Uint8Array(o.buffer, o.byteOffset, o.byteLength), v = {buffer:0, byteOffset:taille, byteLength:b.length}; if (cible) v.target = cible; bouts.push(b); taille += b.length; const r = -taille & 3; if (r) { bouts.push(new Uint8Array(r)); taille += r; } return J.bufferViews.push(v) - 1; };
+  const reel = a => { if (!a.normalized) return new Float32Array(a.array); const m = {Int8Array:127, Uint8Array:255, Int16Array:32767, Uint16Array:65535}[a.array.constructor.name]; return Float32Array.from(a.array, v => Math.max(v / m, -1)); };
+  const attribut = (d, n, bornes) => { const A = {bufferView:vueBin(d, 34962), componentType:5126, count:d.length / n, type:'VEC' + n}; if (bornes) { A.min = Array(n).fill(Infinity); A.max = Array(n).fill(-Infinity); for (let i = 0; i < d.length; i++) { const k = i % n; if (d[i] < A.min[k]) A.min[k] = d[i]; if (d[i] > A.max[k]) A.max[k] = d[i]; } } return J.accessors.push(A) - 1; };
+  const images = new Map(), textures = new Map(), mats = new Map(), maillages = new Map(), fichiers = [];
+  async function texture(t, png) {
+    if (textures.has(t)) return textures.get(t);
+    const im = t.image; if (im.decode) await im.decode(); const l = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, 2048 / Math.max(l, h));
+    const c = document.createElement('canvas'); c.width = Math.round(l * k); c.height = Math.round(h * k); const g = c.getContext('2d');
+    if (t.flipY) { g.translate(0, c.height); g.scale(1, -1); } g.drawImage(im, 0, 0, c.width, c.height);      // glTF compte v depuis le haut de l'image
+    const type = png ? 'image/png' : 'image/jpeg', b = await new Promise(r => c.toBlob(r, type, .85)); if (!b) throw new Error('image illisible');
+    const o = new Uint8Array(await b.arrayBuffer()); let f = fichiers.find(q => q.o.length === o.length && q.o.every((v, i) => v === o[i]));      // faces identiques : une seule image
+    if (!f) { (J.images ||= []).push({mimeType:type, bufferView:vueBin(o)}); fichiers.push(f = {o, i:J.images.length - 1}); }
+    J.samplers ||= [{magFilter:9729, minFilter:9987, wrapS:33071, wrapT:33071}, {magFilter:9729, minFilter:9987, wrapS:10497, wrapT:10497}];
+    const i = (J.textures ||= []).push({source:f.i, sampler:t.wrapS === THREE.RepeatWrapping ? 1 : 0}) - 1; textures.set(t, i); return i;
+  }
+  async function matiere(m) {
+    if (mats.has(m)) return mats.get(m);
+    const poli = m.userData.ent && m.metalness > .8, p = {baseColorFactor:[m.color.r, m.color.g, m.color.b, m.opacity], metallicFactor:poli ? .45 : m.metalness, roughnessFactor:poli ? .42 : m.roughness}, M = {pbrMetallicRoughness:p};      // inox adouci : trop sombre avec les reflets du téléphone
+    if (m.map) p.baseColorTexture = {index:await texture(m.map, m.transparent)}; if (m.normalMap) M.normalTexture = {index:await texture(m.normalMap, false)};
+    if (m.transparent) M.alphaMode = 'BLEND'; if (m.side === THREE.DoubleSide) M.doubleSided = true;
+    const i = J.materials.push(M) - 1; mats.set(m, i); return i;
+  }
+  async function maillage(o) {
+    const cle = o.geometry.uuid + o.material.uuid; if (maillages.has(cle)) return maillages.get(cle);
+    const G = o.geometry, A = {POSITION:attribut(reel(G.attributes.position), 3, true)}, N = reel(G.attributes.normal);
+    for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]); if (l > 1e-6) { N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } else { N[i] = N[i + 2] = 0; N[i + 1] = 1; } }
+    A.NORMAL = attribut(N, 3); if (o.material.map) A.TEXCOORD_0 = attribut(reel(G.attributes.uv), 2);
+    const p = {attributes:A, material:await matiere(o.material)};
+    if (G.index) { const I = G.index.array, court = I instanceof Uint16Array; p.indices = J.accessors.push({bufferView:vueBin(court ? I : new Uint32Array(I), 34963), componentType:court ? 5123 : 5125, count:I.length, type:'SCALAR'}) - 1; }
+    const i = J.meshes.push({primitives:[p]}) - 1; maillages.set(cle, i); return i;
+  }
+  async function noeud(o) {
+    const n = {}, i = J.nodes.push(n) - 1; if (o.name) n.name = o.name;
+    if (o.position.lengthSq()) n.translation = o.position.toArray(); if (Math.abs(o.quaternion.w) < 1) n.rotation = o.quaternion.toArray(); if (o.scale.x !== 1 || o.scale.y !== 1 || o.scale.z !== 1) n.scale = o.scale.toArray();
+    if (o.isMesh) n.mesh = await maillage(o); if (o.children.length) { n.children = []; for (const e of o.children) n.children.push(await noeud(e)); } return i;
+  }
+  J.scenes[0].nodes.push(await noeud(racine)); J.buffers.push({byteLength:taille});
+  let t = new TextEncoder().encode(JSON.stringify(J)); const r = -t.length & 3, L = t.length + r, tete = new Uint32Array([0x46546C67, 2, 28 + L + taille, L, 0x4E4F534A]);
+  return new Blob([tete, t, ' '.repeat(r), new Uint32Array([taille, 0x004E4942]), ...bouts], {type:'model/gltf-binary'});
+}
+
+async function exporterRA(titre) {
+  await construire(); const C = calcul(), G = new THREE.Group(), corps = new THREE.Group(); G.name = 'implantation'; G.add(corps); corps.position.set(-C.cx, 0, -C.cz);
+  for (const c of C.items) { const g = (await modele(c.f)).clone(); g.name = `colonne ${c.i + 1}, ${NOMS[c.f]}`; g.position.set(c.x, HB, c.z); g.rotation.y = -c.r * Math.PI / 180; corps.add(g); }
+  let sol = null; if (!ENT() || impl.sol) { const h = ENT() ? .005 : HB; sol = new THREE.Mesh(new THREE.BoxGeometry(C.Lt, h, C.Pt), new THREE.MeshStandardMaterial({color:teinte(ENT() ? SOLS[impl.sol] : '#c9c8c0'), roughness:1})); sol.name = 'sol'; sol.position.set(0, ENT() ? 0 : h / 2, 0); G.add(sol); }
+  const flux = {}; for (const f of Object.keys(NOMS)) { const n = impl.cols.filter(k => k === f).length; if (n) flux[f] = n; }
+  const e = {ncpa:1, titre, type:FAM, flux, longueur:+C.L.toFixed(3), profondeur:+C.P.toFixed(3), surface:+C.S.toFixed(1), date:new Date().toLocaleDateString('sv')};
+  if (lieu && $('raLieu').checked) {
+    const q = versLngLat(C.cx, C.cz), r = C.items[0].r; e.lat = +q[1].toFixed(6); e.lng = +q[0].toFixed(6);
+    if (C.items.every(c => c.r === r)) e.cap = Math.round((((180 + lieu.angle + r) % 360) + 360) % 360);      // direction de la façade avant ; rien si les colonnes ne regardent pas du même côté
+  }
+  try { return await versGlb(G, titre, e); } finally { if (sol) { sol.geometry.dispose(); sol.material.dispose(); } }
+}
+const majRA = () => { $('raNom').value = impl.nomRA || ''; $('raLieuL').hidden = !lieu; if (lieu) $('raCoord').textContent = `${lieu.lat.toFixed(5)}, ${lieu.lng.toFixed(5)}`; };
+const messageRA = (...n) => { $('raMsg').replaceChildren(...n); $('raMsg').hidden = !n.length; };
+$('raNom').oninput = () => { impl.nomRA = $('raNom').value; garderImpl(); messageRA(); };
+$('raNom').onkeydown = e => { if (e.key === 'Enter') $('raExp').click(); };
+$('raExp').onclick = async () => {
+  const titre = $('raNom').value.trim(), nom = nomFichierRA(titre), b = $('raExp');
+  if (!nom) { messageRA('Donne d’abord un nom au site.'); $('raNom').focus(); return; }
+  b.disabled = true; b.textContent = 'Préparation…'; messageRA();
+  try {
+    const f = await exporterRA(titre), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nom + '.glb'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    const lien = (url, t) => { const l = document.createElement('a'); l.href = url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = t; return l; }, gras = document.createElement('b'); gras.textContent = nom + '.glb';
+    messageRA(gras, ` (${nb(f.size / 1e6, 1)} Mo) est téléchargé. Dépose-le, sans changer son nom, dans `, lien(RA_DEPOT, 'le dossier « sites » sur GitHub'), '. Une ou deux minutes après, ouvre ', lien(`${RA_PAGE}?site=${nom}`, 'la page de ce site'), ' pour avoir son QR code.');
+  } catch (e) { console.error(e); messageRA('L’export n’a pas abouti. Recharge la page et réessaie.'); }
+  finally { b.disabled = false; b.textContent = 'Exporter (.glb)'; }
+};
+raPret = true; majRA();
 
 /* Ombres portées : masquées par défaut, réglage commun aux deux volets */
 const CLE_OMB = 'ncpa-implantation-colonnes-ombres';
